@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragonstaff move tree</title>
+<meta name="claude:search" content="An editable outline tree of dragonstaff moves taken from the Master Flow Arts demo video playlists and skill tree pages. Drag a move by its handle to snap it under another branch, rename, add or delete nodes, write notes and colour-code branches by skill level. A dark, diagram-style tree editor like an outliner or mind map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#16181a,#ececec);--mut:light-dark(#5d636a,#a3a8ad);--line:light-dark(#dcd8d0,#2e2e2e);--acc:light-dark(#b5501c,#ff8a4c);--hl:light-dark(#fff1e6,#2b1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px max(16px,4vw) 10px}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Rubik,system-ui,sans-serif;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#q{flex:1 1 200px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+#status{font-size:13px;color:var(--mut);margin-left:auto}
+main{padding:12px max(16px,4vw) 80px;max-width:1240px}
+#legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 10px}
+#legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+ul{list-style:none;margin:0;padding:0}
+ul ul{margin-left:clamp(12px,2.4vw,26px);border-left:1px dashed var(--line);padding-left:4px}
+.row{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 2px;margin:3px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:9px;min-height:42px}
+.row.tree{border-width:2px;border-left-width:6px}.row.tree .t{font:700 18px Rubik,system-ui,sans-serif}
+.row.group .t{font-weight:600}.row.skill .t{font-weight:600}
+.row.hit{background:var(--hl);outline:2px solid var(--acc)}
+.row.drag{opacity:.35}
+.before>.row{box-shadow:0 -3px 0 var(--acc)}.after>.row{box-shadow:0 3px 0 var(--acc)}
+.h{width:34px;height:36px;flex:none;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut);border-radius:6px}
+.h:hover{background:var(--hl)}.h svg{width:14px;height:18px;fill:currentColor}
+.car{width:30px;min-height:32px;padding:0;border:0;background:none;flex:none;color:var(--mut);font-size:13px}
+.car.none{visibility:hidden}
+.t{flex:1;overflow-wrap:anywhere;cursor:text;padding:4px 2px}
+.t[contenteditable=true]{outline:2px solid var(--acc);border-radius:4px;background:var(--bg)}
+.m{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--mut)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.m a{color:var(--acc);text-decoration:none;font-weight:600;white-space:nowrap}
+.acts{display:flex;gap:2px;flex:none}
+.acts button{min-height:34px;min-width:34px;padding:0 7px;border-color:transparent;background:none;color:var(--mut);font-size:15px}
+.acts button:hover{border-color:var(--line);color:var(--ink)}
+.extra{margin:0 0 6px 40px;font-size:13px;color:var(--mut)}
+.extra textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);font-size:16px}
+.extra .req{margin:2px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+.cat{display:flex;gap:8px;align-items:center;margin:6px 0}.cat input[type=text]{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+.cat input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pick button{display:flex;align-items:center;gap:8px}.pick i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+#ghost{position:fixed;pointer-events:none;z-index:9;background:var(--acc);color:#fff;padding:6px 12px;border-radius:9px;font-weight:600;font-size:14px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+#empty{color:var(--mut);padding:30px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{min-height:32px;background:none;color:inherit;border-color:currentColor}
+mark{background:#ffd34d;color:#000;border-radius:3px}
+@media(max-width:600px){.m .chip.aka{display:none}.acts .opt{display:none}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .12s}}
+</style>
+</head>
+<body>
+<header>
+<h1>Dragonstaff move tree</h1>
+<p class="sub">Every demo video from the two Master Flow Arts playlists, placed under the skill tree node whose website page shows it. Drag the ⋮⋮ handle to move a node: drop on the middle of a row to snap it underneath, or near a row's top or bottom edge to put it beside. Click a name to rename it.</p>
+<div class="bar">
+<input id="q" type="search" placeholder="Search moves…" aria-label="Search moves">
+<button id="exp">Expand all</button><button id="col">Collapse all</button>
+<button id="undo" disabled>Undo</button>
+<button id="addTop">+ Branch</button>
+<button id="colors">Colours</button>
+<button id="copy">Copy JSON</button>
+<span id="status">Loading…</span>
+</div>
+</header>
+<main>
+<div id="legend"></div>
+<ul id="root"></ul>
+<p id="empty" hidden></p>
+</main>
+<div id="ghost"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<dialog id="catDlg"><h2 style="margin:0 0 6px;font:700 22px Rubik,sans-serif">Colours</h2><p class="sub">Name each colour and pick its shade. A node takes its own colour or, if it has none, its parent's.</p><div id="cats"></div><div class="bar" style="margin-top:12px"><button id="addCat">+ Colour</button><button class="pri" id="catDone" style="margin-left:auto">Done</button></div></dialog>
+<dialog id="pickDlg"><h2 style="margin:0 0 6px;font:700 20px Rubik,sans-serif" id="pickTitle">Colour</h2><div class="pick" id="pick"></div><div class="bar"><button id="pickDone" class="pri" style="margin-left:auto">Close</button></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const yid=v=>/^[\w-]{11}$/.test(v||'')?v:'';
+let doc=null,db=null,ref=null,open=new Set(),notes=new Set(),undo=[],saveT=null,dirty=false;
+const LS='dragonstaff-tree-v1',OPEN='dragonstaff-tree-open';
+try{open=new Set(JSON.parse(localStorage.getItem(OPEN)||'[]'))}catch(e){}
+const status=t=>$('#status').textContent=t;
+const kids=p=>doc.nodes.filter(n=>(n.p||null)===p).sort((a,b)=>a.o-b.o);
+const byId=id=>doc.nodes.find(n=>n.id===id);
+const cat=id=>doc.cats.find(c=>c.id===id);
+function color(n){while(n){if(n.c&&cat(n.c))return cat(n.c).color;n=byId(n.p)}return ''}
+function count(n){let k=kids(n.id);return k.reduce((s,c)=>s+(c.k==='move'?1:0)+count(c),0)}
+function isAnc(a,b){let n=byId(b);while(n){if(n.id===a)return true;n=byId(n.p)}return false}
+function snap(){undo.push(JSON.stringify(doc));if(undo.length>60)undo.shift();$('#undo').disabled=false}
+function changed(){dirty=true;try{localStorage.setItem(LS,JSON.stringify(doc))}catch(e){}render();queue()}
+function queue(){clearTimeout(saveT);status(ref?'Saving…':'Saved in this browser only');if(ref)saveT=setTimeout(save,800)}
+async function save(){if(!ref)return;try{await ref.set(JSON.parse(JSON.stringify(doc)));dirty=false;status('Saved')}catch(e){status('Not saved: '+(e&&e.message||'error'));}}
+function renum(p){kids(p).forEach((n,i)=>n.o=i)}
+function q(){return $('#q').value.trim().toLowerCase()}
+function matches(n,s){return n.t.toLowerCase().includes(s)||(n.aka||[]).some(a=>a.toLowerCase().includes(s))}
+function visible(n,s){return !s||matches(n,s)||kids(n.id).some(c=>visible(c,s))}
+function hl(t,s){if(!s)return esc(t);const i=t.toLowerCase().indexOf(s);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+s.length))+'</mark>'+esc(t.slice(i+s.length))}
+const grip='<svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>';
+function item(n,s){
+  if(!visible(n,s))return '';
+  const k=kids(n.id),isOpen=s?true:open.has(n.id),c=color(n),cnt=n.k==='move'||n.k==='extra'?0:count(n);
+  let meta='';
+  if(cnt)meta+=`<span class="chip">${cnt} move${cnt>1?'s':''}</span>`;
+  if(n.k==='extra')meta+='<span class="chip">no video</span>';
+  if(n.aka&&n.aka.length)meta+=`<span class="chip aka" title="Name on the older advanced diagrams">diagram: ${esc(n.aka.join(', '))}</span>`;
+  if(yid(n.v))meta+=`<a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Video ↗</a>`;
+  if(safe(n.u))meta+=`<a href="${esc(safe(n.u))}" target="_blank" rel="noopener">Page ↗</a>`;
+  const hasExtra=n.n||(n.req&&n.req.length)||(n.tut&&n.tut.length);
+  let ex='';
+  if(notes.has(n.id)){
+    ex=`<div class="extra">${n.req&&n.req.length?`<p class="req">Needs first: ${n.req.map(esc).join(' · ')}</p>`:''}${n.tut&&n.tut.length?`<p class="req">Tutorials: ${n.tut.map(([v,t])=>yid(v)?`<a href="https://www.youtube.com/watch?v=${yid(v)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:'').join(' · ')}</p>`:''}<textarea data-note="${n.id}" placeholder="Your notes on this node…">${esc(n.n||'')}</textarea></div>`;
+  }
+  return `<li data-id="${n.id}"><div class="row ${n.k}" style="--c:${esc(c)}"><span class="h" data-h="${n.id}" title="Drag to move" aria-label="Drag ${esc(n.t)}">${grip}</span><button class="car ${k.length?'':'none'}" data-t="${n.id}" aria-label="${isOpen?'Collapse':'Expand'}">${k.length?(isOpen?'▼':'▶'):''}</button><span class="t" data-e="${n.id}">${hl(n.t,s)}</span><span class="m">${meta}</span><span class="acts"><button data-a="${n.id}" title="Add a move under this">＋</button><button data-c="${n.id}" title="Colour" class="opt">●</button><button data-n="${n.id}" title="Notes${hasExtra?' (has info)':''}" style="${hasExtra?'color:var(--acc)':''}">✎</button><button data-d="${n.id}" title="Delete">✕</button></span></div>${ex}${k.length&&isOpen?`<ul>${k.map(x=>item(x,s)).join('')}</ul>`:''}</li>`;
+}
+function render(){
+  if(!doc)return;
+  const s=q();
+  $('#root').innerHTML=kids(null).map(n=>item(n,s)).join('');
+  const tot=doc.nodes.filter(n=>n.k==='move').length;
+  $('#legend').innerHTML=doc.cats.map(c=>`<span style="--c:${esc(c.color)}">${esc(c.name)}</span>`).join('')+`<span style="--c:transparent">${tot} moves with videos</span>`;
+  $('#empty').hidden=!!$('#root').children.length;$('#empty').textContent=s?'Nothing matches that search.':'The tree is empty. Add a branch to start.';
+}
+function persistOpen(){try{localStorage.setItem(OPEN,JSON.stringify([...open]))}catch(e){}}
+// clicks
+$('#root').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t],[data-a],[data-c],[data-n],[data-d]');
+  if(!b){const t=e.target.closest('[data-e]');if(t&&t.contentEditable!=='true')edit(t);return}
+  const id=b.dataset.t||b.dataset.a||b.dataset.c||b.dataset.n||b.dataset.d,n=byId(id);
+  if(b.dataset.t){open.has(id)?open.delete(id):open.add(id);persistOpen();render()}
+  else if(b.dataset.a){snap();const nn={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),p:id,t:'New move',k:'move',o:kids(id).length};doc.nodes.push(nn);open.add(id);persistOpen();changed();const el=document.querySelector(`[data-e="${nn.id}"]`);if(el){el.scrollIntoView({block:'center'});edit(el,true)}}
+  else if(b.dataset.c)pick(n);
+  else if(b.dataset.n){notes.has(id)?notes.delete(id):notes.add(id);render();const ta=document.querySelector(`[data-note="${id}"]`);if(ta)ta.focus()}
+  else if(b.dataset.d)del(n);
+});
+$('#root').addEventListener('input',e=>{const ta=e.target.closest('[data-note]');if(!ta)return;const n=byId(ta.dataset.note);if(!n)return;if(!ta.dataset.snap){snap();ta.dataset.snap=1}n.n=ta.value;dirty=true;try{localStorage.setItem(LS,JSON.stringify(doc))}catch(x){}queue()});
+function edit(el,sel){
+  const n=byId(el.dataset.e);if(!n)return;el.contentEditable='true';el.textContent=n.t;el.focus();
+  const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);if(!sel)s.collapseToEnd();
+  const done=ok=>{el.removeEventListener('blur',blur);el.removeEventListener('keydown',key);el.contentEditable='false';const v=el.textContent.trim();if(ok&&v&&v!==n.t){snap();n.t=v;changed()}else render()};
+  const blur=()=>done(true),key=e=>{if(e.key==='Enter'){e.preventDefault();done(true)}if(e.key==='Escape'){done(false)}};
+  el.addEventListener('blur',blur);el.addEventListener('keydown',key);
+}
+let lastDel=null,toastT=null;
+function del(n){
+  const ids=[n.id];for(let i=0;i<ids.length;i++)doc.nodes.forEach(x=>{if(x.p===ids[i])ids.push(x.id)});
+  snap();doc.nodes=doc.nodes.filter(x=>!ids.includes(x.id));renum(n.p||null);changed();
+  $('#toastMsg').textContent=`Deleted “${n.t}”${ids.length>1?` and ${ids.length-1} inside it`:''}`;$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000);
+}
+function doUndo(){if(!undo.length)return;doc=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;$('#toast').style.display='none';changed()}
+$('#undo').onclick=doUndo;$('#toastUndo').onclick=doUndo;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.closest('textarea,input,[contenteditable=true]')){e.preventDefault();doUndo()}});
+$('#q').addEventListener('input',render);
+$('#exp').onclick=()=>{doc.nodes.forEach(n=>{if(kids(n.id).length)open.add(n.id)});persistOpen();render()};
+$('#col').onclick=()=>{open.clear();persistOpen();render()};
+$('#addTop').onclick=()=>{snap();const nn={id:'u'+Date.now().toString(36),p:null,t:'New branch',k:'tree',o:kids(null).length};doc.nodes.push(nn);changed();const el=document.querySelector(`[data-e="${nn.id}"]`);if(el){el.scrollIntoView({block:'center'});edit(el,true)}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(doc,null,1));status('Copied the whole tree')}catch(e){status('Copy was blocked by the browser')}};
+// colours
+function catsUI(){$('#cats').innerHTML=doc.cats.map(c=>`<div class="cat"><input type="color" value="${esc(c.color)}" data-cc="${esc(c.id)}" aria-label="Colour for ${esc(c.name)}"><input type="text" value="${esc(c.name)}" data-cn="${esc(c.id)}" aria-label="Name"><button data-cx="${esc(c.id)}" title="Remove">✕</button></div>`).join('')}
+$('#colors').onclick=()=>{snap();catsUI();$('#catDlg').showModal()};
+$('#cats').addEventListener('input',e=>{const t=e.target,c=cat(t.dataset.cc||t.dataset.cn);if(!c)return;if(t.dataset.cc)c.color=t.value;else c.name=t.value;dirty=true;render();queue()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const id=b.dataset.cx;doc.cats=doc.cats.filter(c=>c.id!==id);doc.nodes.forEach(n=>{if(n.c===id)delete n.c});catsUI();changed()});
+$('#addCat').onclick=()=>{doc.cats.push({id:'c'+Date.now().toString(36),name:'New colour',color:'#e85d75'});catsUI();changed()};
+$('#catDone').onclick=()=>$('#catDlg').close();
+let pickN=null;
+function pick(n){pickN=n;$('#pickTitle').textContent='Colour for “'+n.t+'”';$('#pick').innerHTML=doc.cats.map(c=>`<button data-pk="${esc(c.id)}" style="--c:${esc(c.color)};${n.c===c.id?'border-color:var(--acc)':''}"><i></i>${esc(c.name)}</button>`).join('')+`<button data-pk="">Same as parent</button>`;$('#pickDlg').showModal()}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!pickN)return;snap();if(b.dataset.pk)pickN.c=b.dataset.pk;else delete pickN.c;$('#pickDlg').close();changed()});
+$('#pickDone').onclick=()=>$('#pickDlg').close();
+// drag and drop with pointer events (mouse and touch)
+let drag=null;
+$('#root').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-h]');if(!h||e.button>0)return;e.preventDefault();
+  const n=byId(h.dataset.h);drag={n,x:e.clientX,y:e.clientY,on:false,tgt:null,pos:null,pid:e.pointerId};h.setPointerCapture(e.pointerId);
+});
+function clearMarks(){document.querySelectorAll('.hit,.before,.after').forEach(x=>x.classList.remove('hit','before','after'))}
+let scrollV=0,scrollR=null;
+function autoScroll(){if(!drag||!scrollV){scrollR=null;return}window.scrollBy(0,scrollV);scrollR=requestAnimationFrame(autoScroll)}
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;const li=document.querySelector(`li[data-id="${drag.n.id}"]>.row`);if(li)li.classList.add('drag');$('#ghost').textContent=drag.n.t;$('#ghost').style.display='block'}
+  const g=$('#ghost');g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+10)+'px';
+  const edge=70;scrollV=e.clientY<edge+60?-12:e.clientY>innerHeight-edge?12:0;if(scrollV&&!scrollR)scrollR=requestAnimationFrame(autoScroll);
+  clearMarks();drag.tgt=null;
+  const el=document.elementFromPoint(e.clientX,e.clientY),row=el&&el.closest('.row');if(!row)return;
+  const li=row.parentElement,id=li.dataset.id;if(id===drag.n.id||isAnc(drag.n.id,id))return;
+  const r=row.getBoundingClientRect(),f=(e.clientY-r.top)/r.height;
+  drag.tgt=id;drag.pos=f<.25?'before':f>.75?'after':'inside';
+  if(drag.pos==='inside')row.classList.add('hit');else li.classList.add(drag.pos);
+});
+function endDrag(e){
+  if(!drag||(e&&e.pointerId!==drag.pid))return;const d=drag;drag=null;scrollV=0;$('#ghost').style.display='none';clearMarks();
+  document.querySelectorAll('.row.drag').forEach(x=>x.classList.remove('drag'));
+  if(!d.on||!d.tgt||e.type==='pointercancel')return;
+  const t=byId(d.tgt),n=d.n;snap();const oldP=n.p||null;
+  if(d.pos==='inside'){n.p=t.id;n.o=-1;open.add(t.id);persistOpen()}
+  else{n.p=t.p||null;n.o=t.o+(d.pos==='before'?-.5:.5)}
+  renum(oldP);renum(n.p||null);changed();
+  const moved=document.querySelector(`li[data-id="${n.id}"]>.row`);if(moved){moved.classList.add('hit');setTimeout(()=>moved.classList.remove('hit'),700)}
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+// load
+function boot(d){doc=d;if(!open.size)kids(null).forEach(n=>open.add(n.id));render()}
+let local=null;try{local=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+window.addEventListener('beforeunload',e=>{if(dirty&&ref){save()}});
+(async()=>{
+  const timer=setTimeout(()=>{if(!doc){if(local){boot(local);status('Could not reach the saved tree; showing this browser’s copy')}else{status('Could not load the tree. Reload to try again.')}}},10000);
+  try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(timer);if(local){boot(local);status('Saved in this browser only')}else{status('Sign in to claude.ai to load the tree')}return}
+  ref=db.doc('tree/main');
+  try{const s=await ref.get();clearTimeout(timer);
+    if(s.exists){boot(JSON.parse(JSON.stringify(s.data())));status('Saved')}
+    else if(local){boot(local);status('Not saved yet');queue()}
+    else{status('No tree saved yet');$('#empty').hidden=false;$('#empty').textContent='No tree has been saved here yet.'}
+  }catch(e){clearTimeout(timer);if(local){boot(local);status('Could not reach the saved tree; showing this browser’s copy')}else status('Could not load the tree: '+(e&&e.message||'error'))}
+})();
+}
+</script>
+</body>
+</html>
