@@ -63,6 +63,7 @@ dialog::backdrop{background:#0008}
 .cat input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9}
 .toast button{min-height:32px;background:none;color:inherit;border-color:currentColor}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button.on{background:var(--ink);color:var(--bg)}
 #list{overflow:auto;padding:12px max(12px,2vw) 80px;display:none}
 #wrap.list #list{display:block}#wrap.list #stage{display:none}
@@ -86,6 +87,7 @@ dialog::backdrop{background:#0008}
 <button id="fit">Fit</button>
 <button id="exp" class="wide">Expand all</button>
 <button id="col">Collapse</button>
+<button id="one" aria-pressed="false" title="Opening a branch closes the branches beside it">One branch at a time</button>
 <button id="undo" disabled>Undo</button>
 <button id="colors">Colours</button>
 <button id="copy" class="wide">Copy JSON</button>
@@ -94,7 +96,7 @@ dialog::backdrop{background:#0008}
 <div id="wrap">
 <div id="list"></div>
 <div id="stage"><div id="world"><svg id="edges" width="1" height="1"></svg><div id="nodes"></div></div>
-<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch.</p>
+<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch. Turn on “One branch at a time” to keep only the branch you open.</p>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 </div>
 <aside id="panel">
@@ -185,6 +187,20 @@ function renderMap(anchor){
   if(before&&pos[anchor]){const a=toScreen(pos[anchor].x,pos[anchor].y);view.x+=before[0]-a[0];view.y+=before[1]-a[1]}
   apply();
 }
+// ---------- open / close ----------
+let one=false;try{one=localStorage.getItem('dragonstaff-one')==='1'}catch(e){}
+function toggle(id){
+  if(collapsed.has(id)){collapsed.delete(id);
+    if(one){const n=byId(id);for(const s of kids(n.p||null))if(s.id!==id&&kids(s.id).length)collapsed.add(s.id)}}
+  else collapsed.add(id);
+  saveCol();render(id);if(one&&!collapsed.has(id))centerOn(id);
+}
+function oneUI(){$('#one').setAttribute('aria-pressed',one)}
+$('#one').onclick=()=>{one=!one;try{localStorage.setItem('dragonstaff-one',one?'1':'0')}catch(e){}oneUI();
+  if(one){const s=sel&&byId(sel);const keep=new Set();let n=s;while(n){keep.add(n.id);n=byId(n.p)}
+    for(const x of doc.nodes)if(kids(x.id).length&&!keep.has(x.id)&&x.p)collapsed.add(x.id);
+    if(!s)for(const t of kids(null))for(const g of kids(t.id))if(kids(g.id).length)collapsed.add(g.id);
+    saveCol();render();if(mode==='map')fit()}};
 // ---------- view ----------
 function apply(){$('#world').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;const st=$('#stage');st.style.backgroundPosition=`${view.x}px ${view.y}px`;st.style.backgroundSize=`${22*view.k}px ${22*view.k}px`}
 function toScreen(x,y){return [x*view.k+view.x,y*view.k+view.y]}
@@ -238,7 +254,7 @@ function up(e){
   }
 }
 $('#stage').addEventListener('pointerup',up);$('#stage').addEventListener('pointercancel',up);
-$('#nodes').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;e.stopPropagation();const id=b.dataset.tg;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);saveCol();render(id)});
+$('#nodes').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;e.stopPropagation();toggle(b.dataset.tg)});
 $('#nodes').addEventListener('pointerdown',e=>{if(e.target.closest('.tg'))e.stopPropagation()});
 // ---------- outline ----------
 const grip='<svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>';
@@ -251,7 +267,7 @@ function renderList(){
 }
 $('#vMap').onclick=()=>{mode='map';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render();fit()};
 $('#vList').onclick=()=>{mode='list';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render()};
-$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-lc]');if(c){const id=c.dataset.lc;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);saveCol();render();return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]'))select(r.dataset.id)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-lc]');if(c){toggle(c.dataset.lc);return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]'))select(r.dataset.id)});
 let ld=null;
 $('#list').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-lh]');if(!h||e.button>0)return;e.preventDefault();ld={id:h.dataset.lh,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};h.setPointerCapture(e.pointerId)});
 function lclear(){document.querySelectorAll('.lr.hit,.bef,.aft').forEach(x=>x.classList.remove('hit','bef','aft'))}
@@ -312,7 +328,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'){e.preventDefault();addNode(n.p||null,n.o+.5)}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del(n)}
   else if(e.key==='F2'){e.preventDefault();$('#pName').focus();$('#pName').select()}
-  else if(e.key===' '&&kids(n.id).length){e.preventDefault();collapsed.has(n.id)?collapsed.delete(n.id):collapsed.add(n.id);saveCol();render(n.id)}
+  else if(e.key===' '&&kids(n.id).length){e.preventDefault();toggle(n.id)}
 });
 // ---------- search ----------
 $('#q').addEventListener('input',()=>{const q=$('#q').value.trim().toLowerCase();matches=q?doc.nodes.filter(n=>n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q))):[];mi=0;
@@ -330,7 +346,7 @@ $('#addCat').onclick=()=>{doc.cats.push({id:'c'+Date.now().toString(36),name:'Ne
 $('#catDone').onclick=()=>$('#catDlg').close();
 new ResizeObserver(()=>apply()).observe($('#stage'));
 // ---------- load ----------
-function boot(d){doc=d;
+function boot(d){doc=d;oneUI();
   try{const s=JSON.parse(localStorage.getItem(CL)||'null');if(s)collapsed=new Set(s)}catch(e){}
   if(!collapsed)collapsed=new Set(doc.nodes.filter(n=>n.k==='skill'||(n.k==='group'&&n.c==='O')).map(n=>n.id));
   render();if(mode==='map')fit()}
