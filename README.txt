@@ -15,4 +15,4 @@ Features:
 - Source diagrams included in assets/
 
 Accuracy note:
-The Horizontal and Chi Rolls PDF labels have been transcribed. Advanced trees are included as source images but not fully converted into individual move records. Prerequisite arrows remain in source diagrams; the app deliberately does not invent relationships. Technique-specific video URLs are not yet populated; Master Flow Arts and YouTube search links are provided as discovery starting points.
+The Horizontal and Chi Rolls PDF labels have been transcribed. Advanced trees are included as source images but not fully converted into individual move records. Prerequisite arrows remain in source diagrams; the app deliberately does not invent relationships. Master Flow Arts demo videos (youtube.com/@MasterFlowArtsDemoVids, Horizontal and Chi Rolls playlists) are matched to moves by video title and shown with three still frames each; moves with no clear match are left without one. Further links can be added by anyone through GitHub issues.
