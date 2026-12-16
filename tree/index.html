@@ -88,6 +88,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <button id="exp" class="wide">Expand all</button>
 <button id="col">Collapse</button>
 <button id="one" aria-pressed="false" title="Tap a node to open its branch; the branches beside it close">One branch at a time: Off</button>
+<button id="fx" aria-pressed="true" title="Show or hide the moves taken from the older diagrams">Older-diagram moves: Shown</button>
+<button id="fv" aria-pressed="false" title="Show only the moves that have no demo video">No video only: Off</button>
 <button id="undo" disabled>Undo</button>
 <button id="colors">Colours</button>
 <button id="copy" class="wide">Copy JSON</button>
@@ -120,7 +122,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 const yid=v=>/^[\w-]{11}$/.test(v||'')?v:'';
 const LS='dragonstaff-tree-v1',CL='dragonstaff-map-collapsed',ROOT='__root';
-let doc=null,ref=null,sel=null,undo=[],saveT=null,dirty=false,collapsed=null,matches=[],mi=0;
+let doc=null,db=null,ro=false,sel=null,undo=[],saveT=null,dirty=false,collapsed=null,matches=[],mi=0;
 let view={x:0,y:0,k:.8},pos={};
 const kinds={root:'',tree:'Branch',group:'Group',skill:'Skill tree node',move:'Move',extra:'Move (older diagram, no video)'};
 const status=t=>$('#status').textContent=t;
@@ -132,45 +134,94 @@ function count(id){return kids(id).reduce((s,c)=>s+(c.k==='move'?1:0)+count(c.id
 function desc(id){return kids(id).reduce((s,c)=>s+1+desc(c.id),0)}
 function isAnc(a,b){let n=byId(b);while(n){if(n.id===a)return true;n=byId(n.p)}return false}
 function snap(){undo.push(JSON.stringify(doc));if(undo.length>80)undo.shift();$('#undo').disabled=false}
-function store(){dirty=true;try{localStorage.setItem(LS,JSON.stringify(doc))}catch(e){}clearTimeout(saveT);status(ref?'Saving…':'Saved in this browser only');if(ref)saveT=setTimeout(save,800)}
-async function save(){if(!ref)return;try{await ref.set(JSON.parse(JSON.stringify(doc)));dirty=false;status('Saved')}catch(e){status('Not saved: '+(e&&e.message||'error'))}}
+// ---------- saving: one db doc per node, live for everyone ----------
+const DEFCATS=[{id:'B',name:'Beginner',color:'#8fd16f'},{id:'I',name:'Intermediate',color:'#3fc4a8'},{id:'A',name:'Advanced',color:'#5fb6f0'},{id:'E',name:'Expert',color:'#c58af0'}];
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>(v[k]!==undefined&&(o[k]=canon(v[k])),o),{}):v;
+const body=n=>{const o={...n};delete o.id;o.p=o.p||null;return canon(o)};
+const ser=n=>JSON.stringify(body(n));
+const live=new Map();let liveCats;const busy=new Set(),again=new Set();
+function store(){dirty=true;try{localStorage.setItem(LS,JSON.stringify(doc))}catch(e){}clearTimeout(saveT);
+  if(!db){status('Saved in this browser only');return}
+  if(ro){status('View only: your changes are not saved');return}
+  status('Saving…');saveT=setTimeout(flush,600)}
+function flush(){if(!db||ro||!doc)return;
+  const want=new Map();
+  for(const n of doc.nodes){const t=ser(n);if(live.get(n.id)!==t)want.set(n.id,t)}
+  for(const id of live.keys())if(!byId(id))want.set(id,null);
+  for(const [id,t] of want)write('nodes/'+id,id,t);
+  if(liveCats!==undefined){const c=JSON.stringify(canon(doc.cats));if(c!==liveCats)write('meta/cats','#cats',c)}
+  if(!busy.size){dirty=false;status('Saved')}}
+async function write(path,key,t){
+  if(busy.has(key)){again.add(key);return}
+  busy.add(key);
+  try{const r=db.doc(path);
+    if(t===null)await r.delete();else await r.set(key==='#cats'?{cats:JSON.parse(t)}:JSON.parse(t));
+    if(key==='#cats')liveCats=t;else if(t===null)live.delete(key);else live.set(key,t);
+  }catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){ro=true;status('View only: your changes are not saved');busy.delete(key);return}
+    status('Not saved: '+(e&&e.message||'error')+' · retrying');setTimeout(flush,4000)}
+  busy.delete(key);
+  if(again.delete(key))flush();
+  else if(!busy.size&&!ro){dirty=false;if(!/Not saved/.test($('#status').textContent))status('Saved')}}
+let rT=null,rPending=false;
+const dragging=()=>(act&&act.t==='node'&&act.on)||(ld&&ld.on);
+function remoteRender(){clearTimeout(rT);rT=setTimeout(()=>{if(dragging()){rPending=true;return}if(sel&&!byId(sel))sel=null;render();panel()},120)}
+function applyNodes(qs){
+  const changes=typeof qs.docChanges==='function'&&doc?qs.docChanges():qs.docs.map(d=>({type:'added',doc:d}));
+  let hit=false;
+  for(const ch of changes){const id=ch.doc.id,old=live.get(id),mine=byId(id);
+    const local=busy.has(id)||(mine?ser(mine):undefined)!==old;
+    if(ch.type==='removed'){live.delete(id);if(!local&&mine){doc.nodes=doc.nodes.filter(x=>x.id!==id);hit=true}continue}
+    const d=ch.doc.data();if(!d)continue;const t=JSON.stringify(canon({...d,p:d.p||null}));live.set(id,t);
+    if(local)continue;
+    const n={id,...JSON.parse(t)};
+    if(mine)doc.nodes[doc.nodes.indexOf(mine)]=n;else doc.nodes.push(n);hit=true}
+  return hit}
 function changed(anchor){store();render(anchor);panel()}
+// ---------- filters ----------
+let fx=true,fv=false;try{fx=localStorage.getItem('dragonstaff-fx')!=='0';fv=localStorage.getItem('dragonstaff-fv')==='1'}catch(e){}
+let keepV=null;
+function filt(){keepV=null;if(!fv)return;keepV=new Set();
+  for(const n of doc.nodes)if((n.k==='move'||n.k==='extra')&&!yid(n.v)&&(fx||n.k!=='extra')){let x=n;while(x&&!keepV.has(x.id)){keepV.add(x.id);x=byId(x.p)}}}
+const ok=n=>(fx||n.k!=='extra')&&(!keepV||keepV.has(n.id));
+const vk=p=>kids(p).filter(ok);
+const shut=id=>!keepV&&collapsed.has(id);
+function filtUI(){$('#fx').setAttribute('aria-pressed',fx);$('#fx').textContent='Older-diagram moves: '+(fx?'Shown':'Hidden');$('#fv').setAttribute('aria-pressed',fv);$('#fv').textContent='No video only: '+(fv?'On':'Off')}
 function renum(p){kids(p).forEach((n,i)=>n.o=i)}
 function saveCol(){try{localStorage.setItem(CL,JSON.stringify([...collapsed]))}catch(e){}}
 const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // ---------- layout ----------
 const HG=56,VG=10;
 let mode="map";try{mode=localStorage.getItem("dragonstaff-view")||"map"}catch(e){}
-function render(anchor){if(!doc)return;$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
+function render(anchor){if(!doc)return;filt();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
 function renderMap(anchor){
   const before=anchor&&pos[anchor]?toScreen(pos[anchor].x,pos[anchor].y):null;
   const vis=[];
-  const walk=(p,d)=>{for(const n of kids(p)){vis.push(n);if(!collapsed.has(n.id))walk(n.id,d+1)}};
+  const walk=(p,d)=>{for(const n of vk(p)){vis.push(n);if(!shut(n.id))walk(n.id,d+1)}};
   walk(null,1);
   const q=$('#q').value.trim().toLowerCase();
   const html=[`<div class="nd root" data-id="${ROOT}">Dragonstaff</div>`];
   for(const n of vis){
-    const k=kids(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id);
+    const k=vk(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id);
     const m=q&&(n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q)));
-    html.push(`<div class="nd ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}">${esc(n.t)}${cnt?`<small>${cnt} move${cnt>1?'s':''}</small>`:''}${n.k==='extra'?'<small>no video</small>':''}${k.length?`<button class="tg" data-tg="${n.id}" aria-label="${collapsed.has(n.id)?'Open':'Close'} branch">${collapsed.has(n.id)?'+'+desc(n.id):'−'}</button>`:''}</div>`);
+    html.push(`<div class="nd ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}">${esc(n.t)}${cnt?`<small>${cnt} move${cnt>1?'s':''}</small>`:''}${n.k==='extra'?'<small>no video</small>':''}${k.length&&!keepV?`<button class="tg" data-tg="${n.id}" aria-label="${collapsed.has(n.id)?'Open':'Close'} branch">${collapsed.has(n.id)?'+'+desc(n.id):'−'}</button>`:''}</div>`);
   }
   $('#nodes').innerHTML=html.join('');
   const el={},sz={};
   document.querySelectorAll('#nodes .nd').forEach(e=>{el[e.dataset.id]=e;sz[e.dataset.id]=[e.offsetWidth,e.offsetHeight]});
   // subtree heights
   const H={};
-  const hgt=id=>{const ks=id===ROOT?kids(null):(collapsed.has(id)?[]:kids(id));const own=sz[id][1];if(!ks.length)return H[id]=own;const s=ks.reduce((a,c)=>a+hgt(c.id),0)+VG*(ks.length-1);return H[id]=Math.max(own,s)};
+  const hgt=id=>{const ks=id===ROOT?vk(null):(shut(id)?[]:vk(id));const own=sz[id][1];if(!ks.length)return H[id]=own;const s=ks.reduce((a,c)=>a+hgt(c.id),0)+VG*(ks.length-1);return H[id]=Math.max(own,s)};
   hgt(ROOT);
   // split top branches left/right, balancing height
-  const tops=kids(null),side={};let L=0,R=0;
+  const tops=vk(null),side={};let L=0,R=0;
   for(const t of tops){const s=t.side||(R<=L?'r':'l');side[t.id]=s;if(s==='r')R+=H[t.id]+VG*3;else L+=H[t.id]+VG*3}
   pos={};
   const [rw,rh]=sz[ROOT];pos[ROOT]={x:-rw/2,y:-rh/2,w:rw,h:rh,s:'c'};
   const place=(n,x,yTop,s)=>{
     const [w,h]=sz[n.id];const nx=s==='r'?x:x-w;const ny=yTop+H[n.id]/2-h/2;
     pos[n.id]={x:nx,y:ny,w,h,s};
-    if(collapsed.has(n.id))return;
-    const ks=kids(n.id);if(!ks.length)return;
+    if(shut(n.id))return;
+    const ks=vk(n.id);if(!ks.length)return;
     const tot=ks.reduce((a,c)=>a+H[c.id],0)+VG*(ks.length-1);let y=yTop+(H[n.id]-tot)/2;
     for(const c of ks){place(c,s==='r'?nx+w+HG:nx-HG,y,s);y+=H[c.id]+VG}
   };
@@ -240,7 +291,7 @@ $('#stage').addEventListener('pointermove',e=>{
   }
 });
 function clearMarks(){document.querySelectorAll('.nd.hit,.nd.before,.nd.after').forEach(x=>x.classList.remove('hit','before','after'))}
-function clearDrag(){$('#ghost').style.display='none';clearMarks();document.querySelectorAll('.nd.dim').forEach(x=>x.classList.remove('dim'))}
+function clearDrag(){if(rPending){rPending=false;setTimeout(remoteRender)}$('#ghost').style.display='none';clearMarks();document.querySelectorAll('.nd.dim').forEach(x=>x.classList.remove('dim'))}
 function up(e){
   if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);$('#stage').classList.remove('panning');
   const a=act;if(pts.size===0)act=null;else if(a&&a.t==='pinch'){act=null;return}
@@ -260,10 +311,10 @@ $('#nodes').addEventListener('pointerdown',e=>{if(e.target.closest('.tg'))e.stop
 const grip='<svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>';
 function renderList(){
   const q=$('#q').value.trim().toLowerCase();
-  const li=n=>{const k=kids(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id),op=!collapsed.has(n.id);
+  const li=n=>{const k=vk(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id),op=!shut(n.id);
     const m=q&&(n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q)));
     return `<li data-id="${n.id}"><div class="lr ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}"><span class="lh" data-lh="${n.id}" aria-label="Drag ${esc(n.t)}">${grip}</span><button class="lc" data-lc="${n.id}" ${k.length?'':'style="visibility:hidden"'} aria-label="${op?'Close':'Open'}">${k.length?(op?'▼':'▶'):''}</button><span class="lt">${esc(n.t)}</span><span class="lm">${cnt?cnt+' move'+(cnt>1?'s':''):''}${n.k==='extra'?'no video':''}${yid(n.v)?`<a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Video ↗</a>`:''}</span></div>${k.length&&op?`<ul>${k.map(li).join('')}</ul>`:''}</li>`};
-  $('#list').innerHTML=`<ul>${kids(null).map(li).join('')}</ul>`;
+  $('#list').innerHTML=`<ul>${vk(null).map(li).join('')}</ul>`;
 }
 $('#vMap').onclick=()=>{mode='map';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render();fit()};
 $('#vList').onclick=()=>{mode='list';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render()};
@@ -280,7 +331,7 @@ document.addEventListener('pointermove',e=>{
   const id=r.dataset.id;if(id===ld.id||isAnc(ld.id,id))return;const b=r.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;
   ld.tgt=id;ld.pos=f<.25?'before':f>.75?'after':'inside';if(ld.pos==='inside')r.classList.add('hit');else r.parentElement.classList.add(ld.pos==='before'?'bef':'aft');
 });
-function lup(e){if(!ld||e.pointerId!==ld.pid)return;const d=ld;ld=null;$('#ghost').style.display='none';lclear();document.querySelectorAll('.lr.dim').forEach(x=>x.classList.remove('dim'));if(!d.on||!d.tgt||e.type==='pointercancel')return;moveNode(d.id,d.tgt,d.pos)}
+function lup(e){if(!ld||e.pointerId!==ld.pid)return;const d=ld;ld=null;if(rPending){rPending=false;setTimeout(remoteRender)}$('#ghost').style.display='none';lclear();document.querySelectorAll('.lr.dim').forEach(x=>x.classList.remove('dim'));if(!d.on||!d.tgt||e.type==='pointercancel')return;moveNode(d.id,d.tgt,d.pos)}
 document.addEventListener('pointerup',lup);document.addEventListener('pointercancel',lup);
 function moveNode(id,tgt,where){const n=byId(id),oldP=n.p||null;snap();
   if(tgt===ROOT){n.p=null;n.o=1e6}
@@ -319,6 +370,9 @@ let toastT=null;
 function del(n){const ids=[n.id];for(let i=0;i<ids.length;i++)doc.nodes.forEach(x=>{if(x.p===ids[i])ids.push(x.id)});snap();doc.nodes=doc.nodes.filter(x=>!ids.includes(x.id));renum(n.p||null);sel=null;changed(n.p||ROOT);$('#toastMsg').textContent=`Deleted “${n.t}”${ids.length>1?` and ${ids.length-1} under it`:''}`;$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}
 $('#pDel').onclick=()=>{const n=byId(sel);if(n)del(n)};
 function doUndo(){if(!undo.length)return;doc=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;$('#toast').style.display='none';if(sel&&!byId(sel))sel=null;changed()}
+$('#fx').onclick=()=>{if(!doc)return;fx=!fx;try{localStorage.setItem('dragonstaff-fx',fx?'1':'0')}catch(e){}filtUI();render();if(mode==='map')fit()};
+$('#fv').onclick=()=>{if(!doc)return;fv=!fv;try{localStorage.setItem('dragonstaff-fv',fv?'1':'0')}catch(e){}filtUI();render();if(mode==='map')fit();
+  if(fv){const c=doc.nodes.filter(n=>(n.k==='move'||n.k==='extra')&&!yid(n.v)&&(fx||n.k!=='extra')).length;status(c+' move'+(c===1?'':'s')+' without a video')}else status(ro?'View only':db?'Saved':'Saved in this browser only')};
 $('#undo').onclick=doUndo;$('#toastUndo').onclick=doUndo;
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,dialog'))return;
@@ -332,7 +386,7 @@ document.addEventListener('keydown',e=>{
 });
 // ---------- search ----------
 $('#q').addEventListener('input',()=>{const q=$('#q').value.trim().toLowerCase();matches=q?doc.nodes.filter(n=>n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q))):[];mi=0;
-  for(const m of matches){let p=byId(m.p);while(p){collapsed.delete(p.id);p=byId(p.p)}}saveCol();render();status(q?`${matches.length} found${matches.length>1?' · Enter for next':''}`:(ref?'Saved':''));if(matches[0])centerOn(matches[0].id)});
+  for(const m of matches){let p=byId(m.p);while(p){collapsed.delete(p.id);p=byId(p.p)}}saveCol();render();status(q?`${matches.length} found${matches.length>1?' · Enter for next':''}`:(db?'Saved':''));if(matches[0])centerOn(matches[0].id)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){mi=(mi+1)%matches.length;centerOn(matches[mi].id)}});
 // ---------- toolbar ----------
 $('#exp').onclick=()=>{if(!doc)return;collapsed.clear();saveCol();render();fit()};
@@ -346,23 +400,26 @@ $('#addCat').onclick=()=>{doc.cats.push({id:'c'+Date.now().toString(36),name:'Ne
 $('#catDone').onclick=()=>$('#catDlg').close();
 new ResizeObserver(()=>apply()).observe($('#stage'));
 // ---------- load ----------
-function boot(d){doc=d;oneUI();
+function boot(d){doc=d;oneUI();filtUI();
   try{const s=JSON.parse(localStorage.getItem(CL)||'null');if(s)collapsed=new Set(s)}catch(e){}
-  if(!collapsed)collapsed=new Set(doc.nodes.filter(n=>n.k==='skill'||(n.k==='group'&&n.c==='O')).map(n=>n.id));
+  if(!collapsed)collapsed=new Set(doc.nodes.filter(n=>n.k==='skill').map(n=>n.id));
   render();if(mode==='map')fit()}
 let local=null;try{local=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
-window.addEventListener('pagehide',()=>{if(dirty&&ref)save()});
+window.addEventListener('pagehide',()=>{if(dirty&&db)flush()});
 (async()=>{
-  const timer=setTimeout(()=>{if(!doc){if(local){boot(local);status('Could not reach the saved tree; showing this browser’s copy')}else status('Could not load the tree. Reload to try again.')}},10000);
-  let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
+  const timer=setTimeout(()=>{if(!doc){if(local){boot(local);status('Could not reach the saved tree; showing this browser’s copy (not saved)');ro=true}else status('Could not load the tree. Reload to try again.')}},10000);
+  try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
   if(!db){clearTimeout(timer);if(local){boot(local);status('Saved in this browser only')}else status('Sign in to claude.ai to load the tree');return}
-  ref=db.doc('tree/main');
-  try{const s=await ref.get();clearTimeout(timer);
-    if(doc)return;
-    if(s.exists){boot(JSON.parse(JSON.stringify(s.data())));status('Saved')}
-    else if(local){boot(local);status('Not saved yet');store()}
-    else status('No tree has been saved here yet.');
-  }catch(e){clearTimeout(timer);if(!doc){if(local){boot(local);status('Could not reach the saved tree; showing this browser’s copy')}else status('Could not load the tree: '+(e&&e.message||'error'))}}
+  const fail=e=>{clearTimeout(timer);if(!doc){if(local){ro=true;boot(local);status('Could not reach the saved tree; showing this browser’s copy (not saved)')}else status('Could not load the tree: '+(e&&e.message||'error'))}else status('Live updates stopped: '+(e&&e.message||'error')+'. Reload to reconnect.')};
+  let cats=null;
+  db.doc('meta/cats').onSnapshot(s=>{const d=s.exists?s.data():null;const t=d&&Array.isArray(d.cats)?JSON.stringify(canon(d.cats)):null;
+    const mine=doc?JSON.stringify(canon(doc.cats)):undefined;const local=busy.has('#cats')||(doc&&liveCats!==undefined&&mine!==liveCats);
+    liveCats=t;if(t===null)return;cats=JSON.parse(t);if(doc&&!local){doc.cats=JSON.parse(t);remoteRender()}},fail);
+  db.collection('nodes').onSnapshot(qs=>{
+    if(!doc){
+      if(!qs.docs.length){if(qs.metadata&&qs.metadata.fromCache)return;clearTimeout(timer);status('No tree has been saved here yet.');return}
+      clearTimeout(timer);const d={nodes:[],cats:cats||DEFCATS.map(c=>({...c}))};doc=d;applyNodes(qs);doc=null;boot(d);status(ro?'View only':'Saved · edits show live for everyone');return}
+    if(applyNodes(qs))remoteRender()},fail);
 })();
 }
 </script>
