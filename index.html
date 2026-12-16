@@ -1,101 +1,532 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#132c3b"><link rel="manifest" href="manifest.webmanifest"><title>Dragonstaff — Skill Progression</title><meta name="claude:search" content="A dragonstaff skill progression tracker. Browse seven skill families such as horizontal foundations and chi rolls, view the original skill tree diagrams, and mark each technique as not started, learning, consistent or fluent with practice notes. A flow arts practice log with search and filters.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragonstaff move tree</title>
+<meta name="claude:search" content="An interactive mind map of dragonstaff moves taken from the Master Flow Arts demo video playlists and skill tree pages. Pan and zoom the map, drag a move onto another node to snap it under that branch, add, rename or delete nodes, write notes and colour-code branches by skill level. A dark node map like a word web, mind map or skill tree diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f5;--panel:#fff;--ink:#152b36;--muted:#63747c;--line:#dce5e2;--accent:#167b69;--accent2:#e2f2ed;--nav:#132c3b;--warn:#fff3d6;--shadow:0 12px 35px #142d3b12}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--nav);color:#fff;padding:22px max(20px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.brand{font-size:20px;font-weight:800;letter-spacing:.08em}.brand small{display:block;font-size:11px;letter-spacing:.16em;color:#a8c4c5;font-weight:600}
-.header-actions{display:flex;gap:8px;flex-wrap:wrap}
-button,.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#fff;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
-button:hover,.btn:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.dark{background:#254657;color:#fff;border-color:#55707d}
-main{max-width:1200px;margin:24px auto;padding:0 18px}
-.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-h1{font-size:clamp(27px,4vw,42px);line-height:1.08;margin:0 0 10px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0}
-p{margin:7px 0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.stat{background:#f3f7f5;padding:12px;border-radius:12px}.stat b{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
-.progress{height:9px;background:#e8efec;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent);width:0}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;font:inherit;min-width:180px}
-.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
-.family-list{display:grid;gap:8px}.family{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px}.family.active{background:var(--accent2);border-color:#a6d3c6;color:#0c5e50}.count{font-size:12px;color:var(--muted)}
-.tree-head{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.chip{background:#eef3f1;border-radius:30px;padding:5px 9px;font-size:12px;color:#49605b}
-.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
-.skill{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff;text-align:left;display:flex;gap:10px;align-items:flex-start;min-height:74px}
-.skill:hover{background:#f8fbfa}.dot{width:11px;height:11px;border-radius:50%;background:#c4ceca;flex:none;margin-top:5px}.dot.learning{background:#e1a53c}.dot.consistent{background:#3689a0}.dot.fluent{background:#16856c}
-.skill strong{display:block;font-size:14px}.skill small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.source-image{width:100%;max-height:550px;object-fit:contain;background:#f6f7f7;border:1px solid var(--line);border-radius:12px;margin-top:14px;cursor:zoom-in}
-.notice{background:var(--warn);padding:12px;border-radius:12px;font-size:13px;color:#6d531b;margin-top:14px}
-.detail{position:fixed;inset:0;background:#0b1b22a8;display:none;z-index:5;justify-content:flex-end}.detail.open{display:flex}.drawer{background:#fff;width:min(480px,100%);height:100%;overflow:auto;padding:24px;box-shadow:-15px 0 40px #0002}.drawer-top{display:flex;justify-content:space-between;align-items:center}.drawer h2{font-size:26px;margin-top:22px}.field{margin:18px 0}.field label{font-weight:700;display:block;margin-bottom:7px}.field select,.field textarea,.field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}.field textarea{min-height:100px;resize:vertical}.links{display:flex;gap:8px;flex-wrap:wrap}.foot{font-size:12px;color:var(--muted);margin:25px 0 45px}.empty{padding:25px;color:var(--muted);text-align:center}
-.shared{display:grid;gap:6px;margin-bottom:10px}.shared a{display:block;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--accent);font-weight:650;text-decoration:none;overflow-wrap:anywhere}.shared a small{display:block;color:var(--muted);font-weight:400}.shared p{margin:0}.addlink{display:flex;gap:8px;flex-wrap:wrap}.addlink input{flex:1 1 220px;border:1px solid var(--line);border-radius:10px;padding:10px;font:16px system-ui,sans-serif}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none}.btn[aria-disabled=true]{opacity:.45;pointer-events:none}.hint{font-size:12px}.sthumb{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;margin-left:auto;background:#e8eeec}.vlist{display:grid;gap:10px}.vcard{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--accent);font-weight:650;text-decoration:none}.vcard:hover{background:#f8fbfa}.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#0b1b22}.frames img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.vcard span{display:block;padding:8px 11px;overflow-wrap:anywhere}.vcard small{display:block;color:var(--muted);font-weight:400}.vids{color:var(--accent)!important;font-weight:650}
-@media(max-width:800px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.family-list{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:1fr}.panel{padding:16px}.stats{margin-top:14px}}
-@media print{header,.toolbar,.family-list,.header-actions,.detail,.foot,.tree-head button{display:none!important}main{margin:0;max-width:none}.layout{display:block}.panel{box-shadow:none;border:0;padding:0}.hero{display:block}.items{grid-template-columns:repeat(2,1fr)}body{background:white}}
-</style></head>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#111214);--dot:light-dark(#d3d7dc,#25282c);--card:light-dark(#fff,#1b1d20);--ink:light-dark(#15171a,#eceef0);--mut:light-dark(#5b626a,#9aa1a8);--line:light-dark(#cfd4da,#30343a);--acc:light-dark(#c2511b,#ff8a4c);--sel:light-dark(#1d6fd8,#6cb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc)}:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(12px,2vw);border-bottom:1px solid var(--line);background:var(--bg);z-index:3}
+h1{font:700 22px/1 Rubik,system-ui,sans-serif;margin:0}
+.ttl{display:flex;flex-direction:column;gap:6px;margin-right:8px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mut)}#legend span{display:inline-flex;align-items:center;gap:5px}#legend i{width:16px;height:10px;border-radius:3px;border:2.5px solid var(--c,var(--mut));background:var(--card)}#legend i.d{border-style:dashed}
+#q{flex:1 1 160px;max-width:300px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+#status{font-size:13px;color:var(--mut);margin-left:auto}
+#wrap{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto}
+#stage{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px}
+#stage.panning{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke-width:2.2;opacity:.75}
+.nd{position:absolute;width:max-content;max-width:230px;padding:7px 12px;background:var(--card);border:2.5px solid var(--c,var(--line));border-radius:11px;cursor:pointer;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px #0002;overflow-wrap:anywhere}
+.nd.root{font:700 24px Rubik,system-ui,sans-serif;padding:12px 20px;border-radius:40px;background:var(--acc);border-color:var(--acc);color:#fff;max-width:none}
+.nd.tree{font:700 17px Rubik,system-ui,sans-serif;border-width:3px;max-width:260px}
+.nd.group{font-weight:600;border-style:solid;background:color-mix(in srgb,var(--c,var(--line)) 18%,var(--card))}
+.nd.skill{font-weight:600}
+.nd.move{font-size:13.5px;max-width:250px}
+.nd.extra{font-size:13.5px;border-style:dashed}
+.nd small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+.nd.sel{box-shadow:0 0 0 3px var(--sel)}
+.nd.match{box-shadow:0 0 0 3px #ffd34d}
+.nd.sel.match{box-shadow:0 0 0 3px var(--sel),0 0 0 6px #ffd34d}
+.nd.dim{opacity:.3}
+.nd.hit{box-shadow:0 0 0 4px var(--acc);transform:scale(1.04)}
+.nd.before{box-shadow:0 -5px 0 var(--acc)}.nd.after{box-shadow:0 5px 0 var(--acc)}
+.tg{position:absolute;top:50%;transform:translateY(-50%);min-width:26px;height:26px;min-height:0;padding:0 6px;border-radius:13px;font-size:12px;font-weight:700;line-height:22px;background:var(--card);border:2px solid var(--c,var(--line));color:var(--ink)}
+.tg.r{right:-15px;transform:translate(100%,-50%)}.tg.l{left:-15px;transform:translate(-100%,-50%)}
+#ghost{position:fixed;pointer-events:none;z-index:9;background:var(--acc);color:#fff;padding:7px 12px;border-radius:10px;font-weight:600;font-size:14px;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none;box-shadow:0 6px 20px #0005}
+#hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:6px 10px;border-radius:8px;max-width:min(520px,80%);pointer-events:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;min-height:44px;padding:0;font-size:18px}
+#filters{position:absolute;left:0;top:0;bottom:0;width:min(360px,100vw);z-index:5;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:14px 16px 60px;display:none;box-shadow:4px 0 16px #0002}
+#filters.open{display:block}.fh{display:flex;justify-content:space-between;align-items:center}.fh strong{font:700 19px Rubik,system-ui,sans-serif}
+#fSum{margin:6px 0 2px;font-weight:600}.fnote{margin:0 0 8px;color:var(--mut);font-size:13px}
+#filters details{border-top:1px solid var(--line);padding:6px 0}#filters summary{cursor:pointer;font-weight:700;padding:6px 0;list-style-position:inside}#filters summary small{color:var(--acc);font-weight:700;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}.chip{min-height:34px;padding:4px 10px;border-radius:17px;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+.chip i{font-style:normal;color:var(--mut);font-size:12px}.chip[aria-pressed=true]{background:var(--ink,#222);color:var(--card);border-color:transparent}.chip[aria-pressed=true] i{color:inherit;opacity:.75}.chip:disabled{opacity:.4}
+.chip .sw2{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#fBtn[aria-expanded=true],#fBtn.on{background:var(--ink,#222);color:var(--card)}
+.tags p{margin:4px 0}.tags b{font-weight:600;color:var(--mut);font-size:12.5px;display:block}.tags .chips{padding:2px 0}.tags .chip{min-height:28px;font-size:12.5px}
+aside{width:min(360px,100vw);border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:16px;display:none}
+aside.open{display:block}
+aside h2{font:700 13px Inter,sans-serif;color:var(--mut);margin:14px 0 6px}
+#pName{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font:600 17px Inter,sans-serif}
+#pNote{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.sw{display:flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;font-size:14px}.sw i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.sw.on{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+#pInfo{font-size:14px;color:var(--mut)}#pInfo p{margin:4px 0}#pInfo a{color:var(--acc);font-weight:600;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(520px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+.cat{display:flex;gap:8px;align-items:center;margin:6px 0}.cat input[type=text]{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+.cat input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{min-height:32px;background:none;color:inherit;border-color:currentColor}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button.on{background:var(--ink);color:var(--bg)}
+#list{overflow:auto;padding:12px max(12px,2vw) 80px;display:none}
+#wrap.list #list{display:block}#wrap.list #stage{display:none}
+.lr.extra{border-style:dashed}
+#list ul{list-style:none;margin:0;padding:0}#list ul ul{margin-left:22px;border-left:1px dashed var(--line);padding-left:4px}
+.lr{display:flex;align-items:center;gap:4px;margin:3px 0;padding:2px 8px 2px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:9px;min-height:42px;cursor:pointer;max-width:900px}
+.lr.tree .lt{font:700 17px Rubik,system-ui,sans-serif}.lr.group .lt,.lr.skill .lt{font-weight:600}
+.lr.sel{box-shadow:0 0 0 2px var(--sel)}.lr.match{background:color-mix(in srgb,#ffd34d 30%,var(--card))}
+.lr.hit{outline:3px solid var(--acc)}.lr.dim{opacity:.35}.bef>.lr{box-shadow:0 -4px 0 var(--acc)}.aft>.lr{box-shadow:0 4px 0 var(--acc)}
+.lh{width:34px;height:36px;flex:none;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut)}.lh svg{width:12px;height:18px;fill:currentColor}
+.lk{width:28px;display:flex;justify-content:center;flex:none}.lk input{width:20px;height:20px;margin:0;accent-color:var(--c,var(--acc));cursor:pointer}.lr.done .lt{color:var(--mut)}.nd .ck{color:var(--c,var(--acc));font-weight:800;margin-right:4px}
+.lc{width:28px;min-height:30px;padding:0;border:0;background:none;color:var(--mut);font-size:12px;flex:none}
+.lt{flex:1;overflow-wrap:anywhere;padding:4px 0}.lm{font-size:12.5px;color:var(--mut);white-space:nowrap}.lm a{color:var(--acc);font-weight:600;text-decoration:none;margin-left:6px}
+@media(max-width:760px){#wrap{grid-template-columns:1fr;grid-template-rows:1fr auto}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46vh}#hint{display:none}.wide{display:none}}
+</style>
+</head>
 <body>
-<header><div class="brand">DRAGONSTAFF <small>SKILL PROGRESSION & PRACTICE LOG</small></div><div class="header-actions">
-<button class="dark" onclick="window.print()">Print current tree</button><button class="dark" onclick="exportData()">Export progress</button><button class="dark" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
-</div></header>
-<main>
-<section class="hero">
- <div class="panel"><div class="chip">YOUR TRAINING SPACE</div><h1>Build your flow,<br>one skill at a time.</h1><p>Explore the source skill trees, track what you're learning, and keep notes from each practice session. Your progress is saved in this browser on this device.</p><div class="stats"><div class="stat"><b id="totalCount">0</b><span>Tracked skills</span></div><div class="stat"><b id="masteredCount">0</b><span>Fluent</span></div><div class="stat"><b id="learningCount">0</b><span>In progress</span></div></div></div>
- <div class="panel"><h2>Overall progression</h2><div style="display:flex;justify-content:space-between;margin:20px 0 8px"><b id="percent">0%</b><span class="count">marked Fluent</span></div><div class="progress"><i id="overallBar"></i></div><p style="margin-top:16px">Use the four-level tracker for each technique. “Fluent” is your own assessment of reliable, repeatable control.</p><div class="notice">Source note: every node in the original skill tree diagrams is listed as a move you can track. The diagrams remain the authority for arrows and prerequisites.</div></div>
-</section>
-<div class="toolbar"><input id="search" placeholder="Search techniques…" oninput="renderItems()"><select id="statusFilter" onchange="renderItems()"><option value="">All progress levels</option><option>Not started</option><option>Learning</option><option>Consistent</option><option>Fluent</option></select><select id="levelFilter" onchange="renderItems()"><option value="">All source labels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Future update</option><option>Coming soon</option></select></div>
-<div class="layout"><aside class="panel"><h2>Skill families</h2><div class="family-list" id="familyList"></div><p class="foot">Select a family to browse its techniques and original diagram.</p></aside>
-<section class="panel"><div class="tree-head"><div><div class="chip" id="sourceTag">SOURCE TREE</div><h2 id="familyTitle" style="margin-top:10px">Choose a skill family</h2><p id="familyDesc"></p></div><button onclick="window.print()">Print</button></div><div class="chips" id="familyStats"></div><div class="items" id="items"></div><img id="treeImage" class="source-image" alt="Original skill tree diagram" hidden onclick="openImage()"><div id="imageHint" class="foot"></div></section></div>
-<div class="foot">Working edition built from the supplied “Dragonstaff – Public” ZIP and screenshots. The original diagrams remain the authority for arrows and prerequisites. No prerequisites have been invented. Demo videos are from the Master Flow Arts YouTube playlists; further video links are added by the community through GitHub.</div>
-</main>
-<div class="detail" id="detail" onclick="if(event.target===this)closeDetail()"><div class="drawer"><div class="drawer-top"><span class="chip">TECHNIQUE CARD</span><button onclick="closeDetail()">Close ✕</button></div><h2 id="detailName"></h2><p id="detailFamily"></p><div class="field"><label for="status">Progress</label><select id="status" onchange="saveDetail()"><option>Not started</option><option>Learning</option><option>Consistent</option><option>Fluent</option></select></div><div class="field"><label for="date">Last practiced</label><input type="date" id="date" onchange="saveDetail()"></div><div class="field"><label for="notes">Practice notes</label><textarea id="notes" placeholder="What clicked? What needs work? Which side or direction?…" oninput="saveDetail()"></textarea></div><div class="field"><label>Demo videos</label><div id="demos" class="vlist"></div><p class="hint">Three stills from each video, taken across the clip, so you can recognise the move before opening it.</p></div><div class="field"><label>Community video links</label><div id="shared" class="shared"></div><div class="addlink"><input id="newUrl" type="url" placeholder="Paste a video link (YouTube, Instagram…)" oninput="updateSubmit()"><a id="submitLink" class="btn primary" target="_blank" rel="noopener" aria-disabled="true">Submit on GitHub ↗</a></div><p class="hint">Links are shared with everyone. Submitting opens GitHub: sign in, then press <b>Submit new issue</b>. Your link shows here within a minute or two.</p></div><div class="field"><label>More resources</label><div class="links"><a class="btn" href="https://www.masterflowarts.com/dragonstaff/dragonstaff-skill-trees" target="_blank" rel="noopener">Master Flow Arts skill trees ↗</a><a class="btn" href="https://www.youtube.com/results?search_query=Master+Flow+Arts+Dragonstaff" target="_blank" rel="noopener">Search Dragonstaff tutorials ↗</a></div></div></div></div>
+<div id="app">
+<header>
+<div class="ttl"><h1>Dragonstaff move tree</h1><div id="legend" aria-label="Legend"></div></div>
+<div class="seg" role="group" aria-label="View"><button id="vMap" class="on">Map</button><button id="vList">Outline</button></div>
+<input id="q" type="search" placeholder="Find a move…" aria-label="Find a move">
+<button id="fit">Fit</button>
+<button id="exp" class="wide">Expand all</button>
+<button id="col">Collapse</button>
+<button id="fBtn" aria-expanded="false">Filters</button>
+<button id="undo" disabled>Undo</button>
+<button id="colors">Colours</button>
+<button id="copy" class="wide">Copy JSON</button>
+<span id="status">Loading…</span>
+</header>
+<div id="wrap">
+<section id="filters" aria-label="Filter moves"><div class="fh"><strong>Filter moves</strong><button id="fClose" aria-label="Close filters">✕</button></div><p id="fSum"></p><p class="fnote">Pick any number of tags. A move shows if it has at least one picked tag in every group you use.</p><div class="row"><button id="fClear">Clear all</button></div><div id="fGroups"></div></section>
+<div id="list"></div>
+<div id="stage"><div id="world"><svg id="edges" width="1" height="1"></svg><div id="nodes"></div></div>
+<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch.</p>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+</div>
+<aside id="panel">
+<div class="top"><strong id="pKind"></strong><button id="pClose" aria-label="Close panel">✕</button></div>
+<h2>Name</h2><input id="pName" type="text" aria-label="Node name">
+<h2>Colour</h2><div class="row" id="pCols"></div>
+<div id="pInfo"></div><div id="pTags"></div>
+<h2>Notes</h2><textarea id="pNote" placeholder="Your notes on this node…"></textarea>
+<h2>Change</h2>
+<div class="row"><button id="pChild" class="pri">+ Child</button><button id="pSib">+ Sibling</button><button id="pDel">Delete</button></div>
+</aside>
+</div>
+</div>
+<div id="ghost"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<dialog id="catDlg"><h2 style="margin:0 0 6px;font:700 22px Rubik,sans-serif">Colours</h2><p style="color:var(--mut);margin:0 0 8px">Name each colour and pick its shade. A node without its own colour takes its parent's.</p><div id="cats"></div><div class="row" style="margin-top:12px"><button id="addCat">+ Colour</button><button class="pri" id="catDone" style="margin-left:auto">Done</button></div></dialog>
 <script>
-const families=[{"id": "horizontal", "name": "Horizontal Foundations", "source": "Horizontal Skill Tree – Rev 1 PDF + diagram", "image": "horizontal-foundations.png", "desc": "Horizontal-plane movements where the staff is spinning (not rolling), as stated in the original tree.", "items": [["Static and 2-armed Rolls", "Beginner"], ["Same Time Chi Rolls", "Beginner"], ["Split Time Chi Rolls (Static)", "Beginner"], ["One Point of Contact", "Intermediate"], ["Propellors", "Intermediate"], ["Single Contact Static Rolls", "Intermediate"], ["Handspin Variations", "Intermediate"], ["Rewinds", "Intermediate"], ["Combining Arm Pivots", "Intermediate"], ["Hand Pivots and Spins", "Intermediate"], ["The Classic Matrix", "Advanced"], ["Combining Static Rolls", "Advanced"], ["Arm Pivots", "Intermediate"], ["Matrix Variations", "Advanced"], ["Stepping", "Advanced"], ["Body Pivots", "Advanced"], ["Continuous Rolling Tech", "Advanced"], ["Horizontal and Stepping Tech", "Future update"], ["Pirouettes", "Future update"], ["Plane Changing", "Advanced"], ["Caged Techniques", "Advanced"], ["Continuous Body Spins", "Advanced"], ["Cones Theory", "Reference"], ["Rolling It Everywhere", "Future update"], ["Continuous Rolling", "Advanced"], ["One Sided Chi Rolls", "Advanced"], ["Your First Matrixes", "Advanced"]]}, {"id": "chi", "name": "Chi Roll Foundations", "source": "Chi Rolls Skill Tree – Rev 1 PDF + diagram", "image": "chi-roll-foundations.png", "desc": "A Chi Roll travels along the forearm, pivots at the elbow, returns in the opposite direction and rolls over the hand/fingers before repeating.", "items": [["One Sided Chi Rolls", "Beginner"], ["Same Time Chi Rolls", "Beginner"], ["Split-Time Chi Rolls (Static)", "Beginner"], ["Twis-Tees, Weaves, Corkscrews", "Advanced"], ["Vertical Pressure Chi Rolls", "Advanced"], ["Pressure Transitions and Translations", "Advanced"], ["Vertical Chi Weaves", "Advanced"], ["Windmills and Fountains", "Advanced"], ["Vi-Chi Variations", "Advanced"], ["Chi Transition Foundations", "Intermediate"], ["Extra Chi Roll Spins", "Intermediate"], ["Static Chi Roll Variations", "Intermediate"], ["Turning with Anti-Spin", "Advanced"], ["Plane Changing", "Intermediate"], ["Turning with Chi Rolls", "Intermediate"], ["Vi Chi (Circular) Chi Rolls", "Intermediate"], ["Rewinds", "Intermediate"], ["Vertical Chi Rolls", "Intermediate"], ["Horizontal Chi Rolls", "Intermediate"], ["Pressure Chi Rolls", "Advanced"], ["Pressure Roll Plane Changing", "Advanced"], ["Anti-Spin Techniques", "Advanced"], ["Pressed Rolls", "Advanced"], ["Horizontal Chi Weaves", "Advanced"], ["Pressure Roll Turning", "Advanced"], ["Combining All Chi Rolls", "Coming soon"], ["Inside Chi Rolls", "Coming soon"], ["Inside Chi Turning & Plane Changing", "Coming soon"]]}, {"id": "adv-horizontal", "name": "Advanced Horizontal", "source": "Dragonstaff Horizontal Skill Tree (Jed Fowler, Nov 2020)", "image": "advanced-horizontal.png", "desc": "Every node from the detailed horizontal tree, listed top to bottom. The diagram below shows the arrows between them.", "items": [["One Arm Chi Roll", "Entry points"], ["Superman", "Entry points"], ["Same Time Chi Roll", "Entry points"], ["Bridges", "Static rolls"], ["Rolling Direction Change (bridge, drop, throw)", "Static rolls"], ["Turning at neck, before/after neck, L/R", "Static rolls"], ["Static Chi Roll – Roll Forwards", "Static rolls"], ["Static Chi Roll – Rolling Away", "Static rolls"], ["Adding horizontal rotation to static rolls (less turning)", "Static rolls"], ["Combining same time static rolls", "Static rolls"], ["Minimal Chest Steve", "Continuous rolling"], ["Minimal Steve", "Continuous rolling"], ["Fundamentals of Continuous Rolling", "Continuous rolling"], ["Integrating Chi Rolls with Horizontal", "Continuous rolling"], ["Takeouts / Place-Ons", "Continuous rolling"], ["Tracing", "Continuous rolling"], ["One-Point of Contact static (airplane)", "Continuous rolling"], ["Continuous Rolling Techniques", "Continuous rolling"], ["Hand Pivots", "Pivots and spins"], ["Combover", "Pivots and spins"], ["HandSpins", "Pivots and spins"], ["HandSpin variations – isolations and antispin", "Pivots and spins"], ["Elbow Pivots", "Pivots and spins"], ["Body Entry Elbow Pivots", "Pivots and spins"], ["Shoulder Pivots", "Pivots and spins"], ["Combining Arm Pivots", "Pivots and spins"], ["SuperSpin / Antiturn", "Pivots and spins"], ["Pirouettes", "Pivots and spins"], ["Chest Pivots", "Pivots and spins"], ["Chest Spins", "Pivots and spins"], ["\"Opposite\" Side Shoulder Pivots", "Pivots and spins"], ["Back Pivots", "Pivots and spins"], ["Back Spins", "Pivots and spins"], ["Two handed rewinds", "Rewinds and planes"], ["Rewinds / Direction changing", "Rewinds and planes"], ["One Handed rewinds", "Rewinds and planes"], ["One Handed Plane Changing", "Rewinds and planes"], ["Caged Techniques", "Rewinds and planes"], ["Integrating plane changing with vertical", "Rewinds and planes"], ["Forearm Propellors", "Propellors and matrix"], ["Upper Arm Propellors", "Propellors and matrix"], ["Prayer Rolls", "Propellors and matrix"], ["Frontside Matrix", "Propellors and matrix"], ["Backside Matrix", "Propellors and matrix"], ["Intro to Stepping", "Stepping"], ["Forearm Stepping", "Stepping"], ["Upperarm Stepping", "Stepping"], ["Throatside Stepping", "Stepping"], ["Combining Stepping with Horizontal Rolls", "Stepping"], ["Combining Stepping with Vertical Rolls", "Stepping"], ["The \"Classic\" Matrix", "Propellors and matrix"], ["Stepping and Matrixes", "Propellors and matrix"], ["Continuous Matrix variations", "Propellors and matrix"], ["Master Horizontal Rolling", "Mastery"], ["Combination examples", "Mastery"]]}, {"id": "adv-chi", "name": "Advanced Chi Rolls", "source": "Chi Roll Foundations tree (Jed Fowler, Nov 2020)", "image": "advanced-chi-rolls.png", "desc": "Every node from the detailed Chi Roll tree, grouped by branch. The diagram below shows the arrows between them.", "items": [["Getting it Rolling! (x6 ways)", "Basics"], ["Planes, terminology", "Basics"], ["One Arm Chi Roll", "Basics"], ["Same Time Chi Roll", "Basics"], ["Hand Pivot", "Basics"], ["Elbow Pivot", "Basics"], ["Bridges", "Basics"], ["Static Chi Rolls", "Static chi rolls"], ["Static Chi Roll – Rolling Away", "Static chi rolls"], ["Static Chi Roll – Roll Towards", "Static chi rolls"], ["Roll Forwards, Spin Backwards", "Static chi rolls"], ["Forwards (Spin Forwards)", "Static chi rolls"], ["Backwards (Spin Forwards)", "Static chi rolls"], ["Backwards (Spin Backwards)", "Static chi rolls"], ["Eccentric Chi Rolls", "Variations"], ["Extra Half Spins (pivots or pressed)", "Variations"], ["Extra Spins", "Variations"], ["Antispin Chi Rolls", "Variations"], ["Turning with Chi Rolls", "Variations"], ["Inside Chi Rolls – Horizontal and Vertical", "Variations"], ["Turning with Antispin Chi Rolls", "Variations"], ["Turning Chi Rolls with bridges", "Variations"], ["Chi Rolls: pivots and bridges", "Transitions"], ["Two handed rewinds", "Transitions"], ["Chi Roll Plane Changing", "Transitions"], ["Hand Chi Rolls", "Transitions"], ["BOX Chi Rolls", "Transitions"], ["Chi Roll Timing", "Transitions"], ["Chi Transition Foundations", "Transitions"], ["First Fountain", "Weaves and fountains"], ["Windmills", "Weaves and fountains"], ["Same time High Weaves", "Weaves and fountains"], ["Same time Low Weaves", "Weaves and fountains"], ["Split time High Weaves", "Weaves and fountains"], ["Split time Low Weaves", "Weaves and fountains"], ["Fountains Theory", "Weaves and fountains"], ["Horizontal Chi Roll (x4)", "Horizontal and Vi Chi"], ["Elbow Pivots", "Horizontal and Vi Chi"], ["Vi Chi Rolls (x4)", "Horizontal and Vi Chi"], ["Horizontal Weaves (x4)", "Horizontal and Vi Chi"], ["Antispin ViChi (x4)", "Horizontal and Vi Chi"], ["Vi Chi Same Time", "Horizontal and Vi Chi"], ["Vi Chi body turning/isolation", "Horizontal and Vi Chi"], ["T-Roll same time", "T-Rolls and TwisTees"], ["T-Roll Split Time", "T-Rolls and TwisTees"], ["T Roll Sweep", "T-Rolls and TwisTees"], ["Hand TwisTees", "T-Rolls and TwisTees"], ["Confusatron", "T-Rolls and TwisTees"], ["Hand TwisTees – weaves, fountains, corkscrews", "T-Rolls and TwisTees"], ["Full TwisTees", "T-Rolls and TwisTees"], ["TwisTees – weaves, fountains, corkscrews", "T-Rolls and TwisTees"], ["Extra Beats", "T-Rolls and TwisTees"], ["Turning and pirouettes", "T-Rolls and TwisTees"], ["Chi Roll Freedom", "Mastery"]]}, {"id": "adv-vertical", "name": "Advanced Vertical & Other", "source": "Vertical Foundations tree (Jed Fowler, Nov 2020)", "image": "advanced-vertical-other.png", "desc": "Every node from the vertical tree, plus its Head Rolls and Partner Dragonstaff sections. Its Pendulums, Stalls and Rocking section is in that family. The diagram below shows the arrows.", "items": [["Be ambidextrous", "Vertical"], ["Tracing (one side on body, other side on arm)", "Vertical"], ["Throws (Taps)", "Vertical"], ["Throws (Spins)", "Vertical"], ["Helix Hand to Shoulder Paths (Vertical Shoulder Pivots)", "Vertical"], ["Helix Shoulder to Hand Paths (Vertical Shoulder Pivots)", "Vertical"], ["Hand to Shoulder Paths (BtoF, FtoB)", "Vertical"], ["Counter Roll Shoulder to Hand Paths (BtoF, FtoB)", "Vertical"], ["Counter Roll Hand to Shoulder Paths (BtoF, FtoB)", "Vertical"], ["Shoulder to Hand Paths (BtoF, FtoB)", "Vertical"], ["Dragon Wings (Moving Arm Position)", "Vertical"], ["Dragon Wings – Frontside (Same Arm Position)", "Vertical"], ["Dragon Wings – Backside (Same Arm Position)", "Vertical"], ["Combining Wings", "Vertical"], ["Retro Wings (shoulder-hand-shoulder)", "Vertical"], ["Demon Wings (counter roll)", "Vertical"], ["Halos", "Vertical"], ["Angel Roll", "Vertical"], ["Conveyors", "Vertical"], ["Anti Halo", "Vertical"], ["Devils Roll", "Vertical"], ["Rolling Fishtails (x4)", "Vertical"], ["Advanced Vertical Rolls", "Vertical"], ["Tipping", "Vertical"], ["Integrating chi rolls with vertical rolls", "Vertical"], ["Head Rolls – Back of Head", "Head rolls"], ["Head Rolls – Brow", "Head rolls"], ["Head Rolls – Continuous Roll", "Head rolls"], ["Head Rolls – Up & Around", "Head rolls"], ["Head Rolls – Front/Back Entrance/Exit", "Head rolls"], ["Head Rolls – Combined", "Head rolls"], ["Partner T Rolls", "Partner"], ["Partner Chi Rolls", "Partner"], ["Partner Bridges", "Partner"], ["Partner Takeouts / Place-Ons", "Partner"], ["Chi Rolls with Different Partner Positions", "Partner"], ["Transition Points (forearm, upper arm) and Action Points (wrist, elbow, shoulder)", "Partner"], ["Free movement while maintaining roll", "Partner"]]}, {"id": "t-rolls", "name": "T-Rolls", "source": "User-provided screenshot", "image": null, "desc": "Additional T-Roll tree visible in the screenshots shared in this conversation. Not present as a separate PDF in the ZIP inventory.", "items": [["The T Roll", "Foundation"], ["Forearm Rolls", "Foundation"], ["T-FlipFlop", "Next step"], ["Vertical Sweep", "Next step"], ["Transitioning", "Advanced"], ["Extra Beats", "Advanced"], ["Turning and pirouettes", "Advanced"]]}, {"id": "pendulums", "name": "Pendulums, Stalls & Rocking", "source": "User-provided screenshot", "image": null, "desc": "Additional tree visible in the screenshots shared in this conversation. The screenshot shows these branches and several connections.", "items": [["Pendulums, Stalls and Rocking", "Foundation"], ["Simple Pendulums and Stalls", "Foundation"], ["Rocking – Shoulder to Hand paths", "Intermediate"], ["Rocking – Hand to Shoulder paths", "Intermediate"], ["Stall Positions and Planes", "Intermediate"], ["1-handed Isolated Stalls (x4)", "Intermediate"], ["Vertical Stalls", "Intermediate"], ["Integrating Rocking with Chi Rolls", "Advanced"], ["Rocking Angel", "Advanced"], ["Translation Stalls", "Advanced"], ["Floats", "Advanced"], ["Antispin stalls", "Advanced"], ["Floating Translations", "Advanced"], ["Horizontal Transitions", "Advanced"], ["Rocking pendulums – shoulder-hand transitions", "Advanced"]]}];
-const KEY="dragonstaff-progress-v1";let progress=load(),active=0,current=null;
-// Carry over progress saved against the old placeholder lists, matched by move name.
-{const old={"vertical-other":[null,"Dragon Wings (Moving Arm Position)","Halos","Conveyors","Angel Roll"]},ids={"vertical-other":"adv-vertical"};let moved=false;
-for(const [oid,names] of Object.entries(old)){const nf=families.find(f=>f.id===ids[oid]);names.forEach((n,i)=>{const k=oid+"::"+i;if(!n||!progress[k])return;const j=nf.items.findIndex(x=>x[0]===n);const nk=nf.id+"::"+j;if(j>=0&&!progress[nk])progress[nk]=progress[k];delete progress[k];moved=true})}
-if(moved)try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
-{const labels=[...new Set(families.flatMap(f=>f.items.map(x=>x[1])))];document.getElementById("levelFilter").innerHTML='<option value="">All source labels</option>'+labels.map(l=>`<option>${l.replace(/[&<>"']/g,"")}</option>`).join("")}
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(progress));updateStats()}
-function key(f,i){return f.id+"::"+i}
-function record(f,i){return progress[key(f,i)]||{status:"Not started",date:"",notes:""}}
-function updateStats(){let all=families.flatMap(f=>f.items.map((_,i)=>record(f,i)));let fluent=all.filter(x=>x.status==="Fluent").length,learning=all.filter(x=>x.status==="Learning"||x.status==="Consistent").length;document.getElementById("totalCount").textContent=all.length;document.getElementById("masteredCount").textContent=fluent;document.getElementById("learningCount").textContent=learning;let pct=all.length?Math.round(fluent/all.length*100):0;document.getElementById("percent").textContent=pct+"%";document.getElementById("overallBar").style.width=pct+"%"}
-function renderFamilies(){document.getElementById("familyList").innerHTML=families.map((f,i)=>`<button class="family ${i===active?'active':''}" onclick="selectFamily(${i})"><span>${f.name}</span><span class="count">${f.items.filter((_,j)=>record(f,j).status==='Fluent').length}/${f.items.length}</span></button>`).join("")}
-function selectFamily(i){active=i;renderFamilies();renderFamily()}
-function renderFamily(){let f=families[active];document.getElementById("familyTitle").textContent=f.name;document.getElementById("familyDesc").textContent=f.desc;document.getElementById("sourceTag").textContent=f.source;let fluent=f.items.filter((_,i)=>record(f,i).status==="Fluent").length;document.getElementById("familyStats").innerHTML=`<span class="chip">${f.items.length} entries</span><span class="chip">${fluent} fluent</span><span class="chip">${f.items.length-fluent} to explore</span>`;let img=document.getElementById("treeImage");if(f.image){img.src="assets/"+f.image;img.hidden=false;document.getElementById("imageHint").textContent="Tap the diagram to enlarge. Refer to the original arrows for prerequisite relationships."}else{img.hidden=true;document.getElementById("imageHint").textContent="This family is represented from the screenshots shared in chat; no separate source diagram file was included in the ZIP."}renderItems()}
-function renderItems(){let f=families[active],q=document.getElementById("search").value.toLowerCase(),sf=document.getElementById("statusFilter").value,lf=document.getElementById("levelFilter").value;let shown=f.items.map((x,i)=>({x,i,r:record(f,i)})).filter(o=>(o.x[0].toLowerCase().includes(q))&&(!sf||o.r.status===sf)&&(!lf||o.x[1]===lf));document.getElementById("items").innerHTML=shown.length?shown.map(o=>`<button class="skill" onclick="openDetail(${active},${o.i})"><i class="dot ${o.r.status.toLowerCase().replace(' ','-')}"></i><span><strong>${esc(o.x[0])}</strong><small>${esc(o.x[1])} · ${esc(o.r.status)}</small>${vidCount(f,o.i)?`<small class="vids">▶ ${vidCount(f,o.i)} video${vidCount(f,o.i)>1?'s':''}</small>`:''}</span>${thumbFor(f,o.i)}</button>`).join(""):'<div class="empty">No matching techniques in this family.</div>';renderFamilies()}
-function openDetail(fi,ii){active=fi;current={fi,ii};let f=families[fi],r=record(f,ii);document.getElementById("detailName").textContent=f.items[ii][0];document.getElementById("detailFamily").textContent=f.name+" · "+f.items[ii][1];document.getElementById("status").value=r.status;document.getElementById("date").value=r.date||"";document.getElementById("notes").value=r.notes||"";document.getElementById("newUrl").value="";updateSubmit();renderDemos();renderShared();document.getElementById("detail").classList.add("open")}
-// Master Flow Arts demo videos (youtube.com/@MasterFlowArtsDemoVids), matched to moves by video title.
-const DEMO_LISTS={h:"PLDYG6bCq14nBxKpv4yPo9oUN8jHQs1z6c",c:"PLDYG6bCq14nDkMLojVp4nKRiZ3u-Ap_OX"},DEMO_VIDS={"Ua7ZAbxBZx0":["Superman","h"],"IOXUBwLjlI0":["Bridges","h"],"AhawTD-Om2A":["Hand Pass","h"],"R-oBqriSDK4":["Horizontal Throw","h"],"fvfk7uj4OLg":["Superman Turns","h"],"5msF0sUftzc":["Reverse Superman Turns","h"],"X0rgnVjtGLo":["2 Armed Minimal Steve/Duckout","h"],"q_FqCooFmZw":["2 Armed Chest Roll","h"],"MApXD_vylSM":["Single Point of Contact - Balance Exercises","h"],"RuRBB7Xbv5U":["Minimal Steve/Duckout","h"],"WDVOmJ47mO4":["Minimal Chest Steve","h"],"e6JhPnHan1c":["Continuous Rolling Foundations -  Single point of contact","h"],"LLJ_OjxH1yE":["Chi rolls and Continuous Rolling Foundations","h"],"V3Vaxl1MGvo":["Hand Pivots","h"],"lVQhQoV1r7o":["Elbow Pivots","h"],"QrqWpkGpmFo":["Elbow Pivots(Shoulder Entry)","h"],"IiG8vj_4Aao":["Shoulder Pivots","h"],"P4zNSkmNsYk":["Combining Arm Pivots","h"],"0ZOPe513WZs":["Combining Arm Pivots - Super spin and Antiturn","h"],"NRkhj_FwQIg":["Pivots - Combover","h"],"jJAGLqXedXw":["Hand Spins","h"],"_MSf29a74YM":["Hand Spins - Isolation and Antispin","h"],"7rq9pXIOYBk":["Combining 2 Armed Rolling Techniques","h"],"vmE0rY70Bqs":["Palmspins - Pirouettes - Outwards","h"],"sFGj_UAbOnQ":["Palmspins - Pirouettes - Inwards","h"],"0ivS6Bgdv8k":["Chest Pivots","h"],"y7UYw0iZFmU":["Back Pivots","h"],"e1FbdVk1IzI":["Back Spins","h"],"w8dOKMDDX70":["Takeouts","h"],"vPZEpAIoe7c":["Static Rolls - Single point of Contact","h"],"kdjrmx9GEsg":["Continuous Rolling","h"],"wzu57adxfGM":["PlaceOns","h"],"qV1YeQHosmo":["Stepping - Introduction","h"],"mhjVaKGtuXk":["Stepping - Forearms","h"],"WRtfsAzCHNw":["Stepping - UpperArms","h"],"DwErIr3sZTA":["Stepping - Throatside","h"],"iouWW70lCPI":["Traps and Rewinds","h"],"2eJo1pdkPsg":["One Armed Traps and Rewinds","h"],"5POXP0hQY54":["One Handed Traps and Rewinds - Plane Changing","h"],"FhFhYon7omY":["Traps and Rewinds - Plane Changing","h"],"p9q7Uw3rVMw":["Caged Techniques","h"],"FCRqvPpgsEA":["Propellors - Wrists and Forearms","h"],"Pu_KZGoj9DI":["Propellors - UpperArms","h"],"nmZqyHgeSxg":["Prayers","h"],"PHLwPARhxU8":["Matrixes - Frontside","h"],"gTouoS5CUEc":["Matrixes - Backside","h"],"V1EVGWemGns":["Matrixes - \"Classic\" Matrix (Stepping)","h"],"vs6AnbQQa1Q":["Matrixes - Stepping and Matrixes","h"],"44AUzkxScI8":["One Armed Chi Rolls - palms up - rolling away - right side","c"],"aPgal-IxAwU":["One Armed Chi Roll - palms down - rolling towards - right","c"],"IEbnkH-0j1I":["One Armed Chi Rolls - palms down - rolling away - right","c"],"NPG8Sm0RFHs":["One Armed Chi Rolls - palms up - rolling towards - right","c"],"whiFnaMiVus":["One Armed Chi Rolls - palms down - rolling away - left","c"],"x3WpTR142fI":["One Armed Chi Rolls - palms up - rolling away - left","c"],"hoXoFCbgSQQ":["One Armed Chi Rolls - palms down - rolling towards - left","c"],"i1dXdk1ZY8M":["One Armed Chi Rolls - palms up - rolling towards - left","c"],"jFpl_Pl9gCc":["Same Time Chi Roll - rolling away - palms down","c"],"2mp-a5Ps4RY":["Same Time Chi Roll - rolling towards - palms down","c"],"DNL3e0_F78A":["Same Time Chi Roll - rolling towards - palms up","c"],"1XzXM-o4htg":["Same Time Chi Roll - rolling away - palms up","c"],"1GEospCkAcE":["rolling towards - split time - palms down","c"],"DkjG9_uz0WU":["rolling towards - split time - palms up","c"],"8xDy7x_pTK8":["rolling away - split time - palms up","c"],"KqqITBBXi5M":["rolling away - split time - palms down","c"],"rRsz7N8IfOY":["split time variations","c"],"Y5MN4trfAho":["Vertical Chi Roll - Spinning backwards / rolling away","c"],"fly_d4G9jvY":["Vertical Chi Roll - Spinning forwards / rolling towards","c"],"-LXwlRT8YiY":["Vertical Chi Roll - Spinning forwards / rolling away","c"],"9qbNtsfwAsM":["Vertical Chi Roll - Spinning backwards / rolling towards","c"],"HjQPyVqdqic":["Eccentric Chi Rolls - Rolling towards/away - left and light","c"],"gmNwDdIhrFk":["Vertical - Extra Half Spins - Pressed - Spinning Backwards","c"],"zmANKxHI4Do":["Vertical - Extra Half Spins - Pressed - Spinning Forwards","c"],"1nPHGpbIc5w":["Vertical - Extra Half Spins - Pivots - Spinning Backwards","c"],"OTpys20eva4":["Vertical - Extra Half Spins - Pivots - Spinning forwards","c"],"gNR57-_417g":["Vertical - Extra Spins - Spinning backwards / rolling away","c"],"Q0ppuCnhGls":["Extra Spins - Spinning forwards / rolling away","c"],"EPJJCOGyD2o":["Extra Spins - Spinning backwards / rolling away","c"],"1TxurjwQGKg":["Extra Spins - Spinning backwards / rolling towards","c"],"LkCLoCSLKsA":["Turning - Rolling away","c"],"D8RQPCtGt8U":["Turning - Rolling towards","c"],"YQ1DCeTKvXk":["Turning with Bridges - Roll away/towards, Spin backwards/forwards","c"],"cwlJ39a1kAA":["Turning with Bridges - Roll away/towards, Spin forwards/backwards","c"],"0sVUDN3OYYg":["Antispin - Roll Away, Spin Backwards - Right","c"],"S2XirwU-2GM":["Antispin - Roll Away, Spin Backwards - Left","c"],"znzbILXdn5Y":["Antispin - Roll Towards, Spin Backwards - Right","c"],"mLE1h5jwM-k":["Antispin - Roll Towards, Spin Backwards - Left","c"],"EkonbJZPfYY":["Antispin - Roll Away, Spin Forwards - Right","c"],"KKDDy6TyXx8":["Antispin - Roll Away, Spin Forwards - Left","c"],"G5pm6T12qQs":["Antispin - Roll Towards, Spin Forwards - Right","c"],"3UZC7Zyt5vc":["Antispin - Roll Towards, Spin Forwards - Left","c"],"qOEs6HGa1EI":["Antispin Turns - Rolling Away/Backwards to Towards/Forwards - Left","c"],"T3_NJ5fZKEs":["Antispin Turns - Rolling Away - Backwards to Forwards - Right","c"],"i8YDxYcA1A4":["Antispin Turns - Rolling Towards - Backwards to Forwards - Right","c"],"GvQKO9x3uFo":["Antispin Turns - Rolling Towards - Backwards to Forwards - Left","c"],"LJS7V1lEZvU":["First Fountain - Rolling Away","c"],"uHgHnIY-N-0":["First Fountain - Rolling Towards","c"],"OWO6mmZUV_M":["Windmill - Rolling Towards","c"],"KFADE4BKnSg":["Windmill - Rolling Away","c"],"kcRy_PTgnDg":["High Weaves - Rolling Away - Split Time","c"],"F9wDSBiaKws":["High Weaves - Rolling Away - Same Time","c"],"A9W-cunR6tY":["High Weaves - Rolling Towards - Same Time","c"],"I-P1bn6QuCs":["Low Weaves - Split time - Rolling Away","c"],"HzjAUaj1a4Q":["Low Weaves - Split time - Rolling Towards","c"],"rHNOg1wASAs":["Low Weaves - Same time - Rolling Away","c"],"Yjk4DafLNWw":["Low Weaves - Same time - Rolling Towards","c"],"163aNMGY3Jg":["Hand and Elbow Pivots - Clockwise","c"],"n-a7zD7Kz14":["Hand and Elbow Pivots - Counter Clockwise","c"],"kcm4SrE1QzI":["Bridges","c"],"PRlFpbqrFUc":["2 Handed Horizontal Traps/Locks/Rewinds - Rolling Away","c"],"5C0pLw6cjWE":["2 Handed Horizontal Traps/Locks/Rewinds - Rolling Towards","c"],"SKflXE4Dd7E":["2 Handed Vertical Traps/Locks/Rewinds - Rolling Away","c"],"i6-zF0BbyC4":["2 Handed Vertical Traps/Locks/Rewinds - Rolling Towards","c"],"CZDW3CY06Xg":["2 Handed Traps/Locks/Rewinds - Plane Changing - Rolling Away","c"],"xjaA1MLDMs0":["2 Handed Traps/Locks/Rewinds - Plane Changing - Rolling Towards","c"],"Vq2PLfd5w5g":["Box Chi - Rolling Away","c"],"Gvd8tOROVQA":["Box Chi - Rolling Towards","c"],"AhjDG6nmfLA":["Timing - Rolling Away","c"],"aphJGrZmTkk":["Timing - Rolling Towards","c"],"pWmbZQUAZzo":["Transitions Foundations","c"],"h0wpBMGz6dM":["Horizontal Chi Rolls - Clockwise - Rolling Away","c"],"RwOU84xgAuY":["Horizontal Chi Rolls - Clockwise - Rolling Towards","c"],"BWnjhKj4QTc":["Horizontal Chi Rolls - Counter Clockwise - Rolling Away","c"],"_5s7z8SG4PA":["Horizontal Chi Rolls - Counter Clockwise - Rolling Towards","c"],"MHNE-Q_bV7o":["Circular Chi Rolls (Vi Chi) - Clockwise - Rolling Away","c"],"Q1n2xxUMG7I":["Circular Chi Rolls (Vi Chi) - Clockwise - Rolling Towards","c"],"fYcbNU-GCOU":["Circular Chi Rolls (Vi Chi) - Counter Clockwise - Rolling Away","c"],"Pf7rm8cDIcI":["Circular Chi Rolls (Vi Chi) - Counter Clockwise - Rolling Towards","c"],"eAQgyvMipiM":["Horizontal Weave - Clockwise - Rolling Away","c"],"fgLcersNvEg":["Horizontal Weave - Clockwise - Rolling Towards","c"],"vYWuW8ATEho":["Horizontal Weave - Counter Clockwise - Rolling Away","c"],"q4pqiDqcBAg":["Horizontal Weave - Counter Clockwise - Rolling Towards","c"],"YcxIone9QME":["T-Rolls - Same Time","c"],"tbDgOH0h9gg":["T-Rolls - Split Time","c"],"E2_dOAW9PS4":["T-Rolls - Twistees","c"],"ijy1CUlBZZM":["T-Rolls - Sweeps - Palms Up","c"],"hBOEar0n7mc":["T-Rolls - Sweeps - Palms Down","c"],"AeDAv5-YAWs":["T-Rolls - TwisTees - Weaves, windmills, corkscrews","c"],"PxZmlifDsCQ":["T-Rolls - Turns","c"],"kHnxRM6_rKs":["Circular Chi(Vi Chi) - Antispin","c"],"6k_hxAYs7-s":["Circular Chi(Vi Chi) - Isolation","c"],"tTeK5swFKbw":["Pressure Chi - Rolling Away - Right","c"],"5i557Z5j1Ak":["Pressure Chi - Rolling Towards - Right","c"]},DEMOS={"horizontal | Static and 2-armed Rolls":"q_FqCooFmZw X0rgnVjtGLo","horizontal | Same Time Chi Rolls":"jFpl_Pl9gCc 2mp-a5Ps4RY DNL3e0_F78A 1XzXM-o4htg","horizontal | Split Time Chi Rolls (Static)":"1GEospCkAcE DkjG9_uz0WU 8xDy7x_pTK8 KqqITBBXi5M rRsz7N8IfOY","horizontal | One Point of Contact":"MApXD_vylSM","horizontal | Propellors":"FCRqvPpgsEA Pu_KZGoj9DI","horizontal | Single Contact Static Rolls":"vPZEpAIoe7c RuRBB7Xbv5U WDVOmJ47mO4","horizontal | Handspin Variations":"_MSf29a74YM","horizontal | Rewinds":"iouWW70lCPI 2eJo1pdkPsg","horizontal | Combining Arm Pivots":"P4zNSkmNsYk 0ZOPe513WZs","horizontal | Hand Pivots and Spins":"V3Vaxl1MGvo jJAGLqXedXw NRkhj_FwQIg","horizontal | The Classic Matrix":"V1EVGWemGns","horizontal | Combining Static Rolls":"7rq9pXIOYBk","horizontal | Arm Pivots":"lVQhQoV1r7o QrqWpkGpmFo IiG8vj_4Aao","horizontal | Matrix Variations":"PHLwPARhxU8 gTouoS5CUEc vs6AnbQQa1Q","horizontal | Stepping":"qV1YeQHosmo mhjVaKGtuXk WRtfsAzCHNw DwErIr3sZTA","horizontal | Body Pivots":"0ivS6Bgdv8k y7UYw0iZFmU e1FbdVk1IzI","horizontal | Continuous Rolling Tech":"e6JhPnHan1c LLJ_OjxH1yE","horizontal | Horizontal and Stepping Tech":"vs6AnbQQa1Q","horizontal | Pirouettes":"vmE0rY70Bqs sFGj_UAbOnQ","horizontal | Plane Changing":"5POXP0hQY54 FhFhYon7omY","horizontal | Caged Techniques":"p9q7Uw3rVMw","horizontal | Continuous Rolling":"kdjrmx9GEsg","horizontal | One Sided Chi Rolls":"44AUzkxScI8 aPgal-IxAwU IEbnkH-0j1I NPG8Sm0RFHs whiFnaMiVus x3WpTR142fI hoXoFCbgSQQ i1dXdk1ZY8M","horizontal | Your First Matrixes":"PHLwPARhxU8 gTouoS5CUEc","chi | One Sided Chi Rolls":"44AUzkxScI8 aPgal-IxAwU IEbnkH-0j1I NPG8Sm0RFHs whiFnaMiVus x3WpTR142fI hoXoFCbgSQQ i1dXdk1ZY8M","chi | Same Time Chi Rolls":"jFpl_Pl9gCc 2mp-a5Ps4RY DNL3e0_F78A 1XzXM-o4htg","chi | Split-Time Chi Rolls (Static)":"1GEospCkAcE DkjG9_uz0WU 8xDy7x_pTK8 KqqITBBXi5M rRsz7N8IfOY","chi | Twis-Tees, Weaves, Corkscrews":"AeDAv5-YAWs","chi | Vertical Chi Weaves":"F9wDSBiaKws A9W-cunR6tY kcRy_PTgnDg rHNOg1wASAs Yjk4DafLNWw I-P1bn6QuCs HzjAUaj1a4Q","chi | Windmills and Fountains":"LJS7V1lEZvU uHgHnIY-N-0 OWO6mmZUV_M KFADE4BKnSg","chi | Vi-Chi Variations":"kHnxRM6_rKs 6k_hxAYs7-s","chi | Chi Transition Foundations":"pWmbZQUAZzo","chi | Extra Chi Roll Spins":"gmNwDdIhrFk zmANKxHI4Do 1nPHGpbIc5w OTpys20eva4 gNR57-_417g Q0ppuCnhGls EPJJCOGyD2o 1TxurjwQGKg","chi | Static Chi Roll Variations":"rRsz7N8IfOY","chi | Turning with Anti-Spin":"qOEs6HGa1EI T3_NJ5fZKEs i8YDxYcA1A4 GvQKO9x3uFo","chi | Plane Changing":"CZDW3CY06Xg xjaA1MLDMs0","chi | Turning with Chi Rolls":"LkCLoCSLKsA D8RQPCtGt8U YQ1DCeTKvXk cwlJ39a1kAA","chi | Vi Chi (Circular) Chi Rolls":"MHNE-Q_bV7o Q1n2xxUMG7I fYcbNU-GCOU Pf7rm8cDIcI","chi | Rewinds":"PRlFpbqrFUc 5C0pLw6cjWE SKflXE4Dd7E i6-zF0BbyC4","chi | Vertical Chi Rolls":"Y5MN4trfAho fly_d4G9jvY -LXwlRT8YiY 9qbNtsfwAsM","chi | Horizontal Chi Rolls":"h0wpBMGz6dM RwOU84xgAuY BWnjhKj4QTc _5s7z8SG4PA","chi | Pressure Chi Rolls":"tTeK5swFKbw 5i557Z5j1Ak","chi | Anti-Spin Techniques":"0sVUDN3OYYg S2XirwU-2GM znzbILXdn5Y mLE1h5jwM-k EkonbJZPfYY KKDDy6TyXx8 G5pm6T12qQs 3UZC7Zyt5vc","chi | Horizontal Chi Weaves":"eAQgyvMipiM fgLcersNvEg vYWuW8ATEho q4pqiDqcBAg","adv-horizontal | One Arm Chi Roll":"44AUzkxScI8 aPgal-IxAwU IEbnkH-0j1I NPG8Sm0RFHs whiFnaMiVus x3WpTR142fI hoXoFCbgSQQ i1dXdk1ZY8M","adv-horizontal | Superman":"Ua7ZAbxBZx0 fvfk7uj4OLg 5msF0sUftzc","adv-horizontal | Same Time Chi Roll":"jFpl_Pl9gCc 2mp-a5Ps4RY DNL3e0_F78A 1XzXM-o4htg","adv-horizontal | Bridges":"IOXUBwLjlI0","adv-horizontal | Rolling Direction Change (bridge, drop, throw)":"IOXUBwLjlI0 R-oBqriSDK4 AhawTD-Om2A","adv-horizontal | Turning at neck, before/after neck, L/R":"fvfk7uj4OLg 5msF0sUftzc","adv-horizontal | Combining same time static rolls":"7rq9pXIOYBk","adv-horizontal | Minimal Chest Steve":"WDVOmJ47mO4","adv-horizontal | Minimal Steve":"RuRBB7Xbv5U X0rgnVjtGLo","adv-horizontal | Fundamentals of Continuous Rolling":"e6JhPnHan1c","adv-horizontal | Integrating Chi Rolls with Horizontal":"LLJ_OjxH1yE","adv-horizontal | Takeouts / Place-Ons":"w8dOKMDDX70 wzu57adxfGM","adv-horizontal | One-Point of Contact static (airplane)":"MApXD_vylSM vPZEpAIoe7c","adv-horizontal | Continuous Rolling Techniques":"kdjrmx9GEsg","adv-horizontal | Hand Pivots":"V3Vaxl1MGvo","adv-horizontal | Combover":"NRkhj_FwQIg","adv-horizontal | HandSpins":"jJAGLqXedXw","adv-horizontal | HandSpin variations – isolations and antispin":"_MSf29a74YM","adv-horizontal | Elbow Pivots":"lVQhQoV1r7o","adv-horizontal | Body Entry Elbow Pivots":"QrqWpkGpmFo","adv-horizontal | Shoulder Pivots":"IiG8vj_4Aao","adv-horizontal | Combining Arm Pivots":"P4zNSkmNsYk","adv-horizontal | SuperSpin / Antiturn":"0ZOPe513WZs","adv-horizontal | Pirouettes":"vmE0rY70Bqs sFGj_UAbOnQ","adv-horizontal | Chest Pivots":"0ivS6Bgdv8k","adv-horizontal | Back Pivots":"y7UYw0iZFmU","adv-horizontal | Back Spins":"e1FbdVk1IzI","adv-horizontal | Two handed rewinds":"iouWW70lCPI","adv-horizontal | Rewinds / Direction changing":"iouWW70lCPI 2eJo1pdkPsg","adv-horizontal | One Handed rewinds":"2eJo1pdkPsg","adv-horizontal | One Handed Plane Changing":"5POXP0hQY54","adv-horizontal | Caged Techniques":"p9q7Uw3rVMw","adv-horizontal | Integrating plane changing with vertical":"FhFhYon7omY","adv-horizontal | Forearm Propellors":"FCRqvPpgsEA","adv-horizontal | Upper Arm Propellors":"Pu_KZGoj9DI","adv-horizontal | Prayer Rolls":"nmZqyHgeSxg","adv-horizontal | Frontside Matrix":"PHLwPARhxU8","adv-horizontal | Backside Matrix":"gTouoS5CUEc","adv-horizontal | Intro to Stepping":"qV1YeQHosmo","adv-horizontal | Forearm Stepping":"mhjVaKGtuXk","adv-horizontal | Upperarm Stepping":"WRtfsAzCHNw","adv-horizontal | Throatside Stepping":"DwErIr3sZTA","adv-horizontal | The \"Classic\" Matrix":"V1EVGWemGns","adv-horizontal | Stepping and Matrixes":"vs6AnbQQa1Q","adv-chi | One Arm Chi Roll":"44AUzkxScI8 aPgal-IxAwU IEbnkH-0j1I NPG8Sm0RFHs whiFnaMiVus x3WpTR142fI hoXoFCbgSQQ i1dXdk1ZY8M","adv-chi | Same Time Chi Roll":"jFpl_Pl9gCc 2mp-a5Ps4RY DNL3e0_F78A 1XzXM-o4htg","adv-chi | Hand Pivot":"163aNMGY3Jg n-a7zD7Kz14","adv-chi | Elbow Pivot":"163aNMGY3Jg n-a7zD7Kz14","adv-chi | Bridges":"kcm4SrE1QzI","adv-chi | Static Chi Rolls":"1GEospCkAcE DkjG9_uz0WU 8xDy7x_pTK8 KqqITBBXi5M rRsz7N8IfOY","adv-chi | Static Chi Roll – Rolling Away":"KqqITBBXi5M 8xDy7x_pTK8","adv-chi | Static Chi Roll – Roll Towards":"1GEospCkAcE DkjG9_uz0WU","adv-chi | Eccentric Chi Rolls":"HjQPyVqdqic","adv-chi | Extra Half Spins (pivots or pressed)":"gmNwDdIhrFk zmANKxHI4Do 1nPHGpbIc5w OTpys20eva4","adv-chi | Extra Spins":"gNR57-_417g Q0ppuCnhGls EPJJCOGyD2o 1TxurjwQGKg","adv-chi | Antispin Chi Rolls":"0sVUDN3OYYg S2XirwU-2GM znzbILXdn5Y mLE1h5jwM-k EkonbJZPfYY KKDDy6TyXx8 G5pm6T12qQs 3UZC7Zyt5vc","adv-chi | Turning with Chi Rolls":"LkCLoCSLKsA D8RQPCtGt8U","adv-chi | Turning with Antispin Chi Rolls":"qOEs6HGa1EI T3_NJ5fZKEs i8YDxYcA1A4 GvQKO9x3uFo","adv-chi | Turning Chi Rolls with bridges":"YQ1DCeTKvXk cwlJ39a1kAA","adv-chi | Chi Rolls: pivots and bridges":"163aNMGY3Jg n-a7zD7Kz14 kcm4SrE1QzI","adv-chi | Two handed rewinds":"PRlFpbqrFUc 5C0pLw6cjWE SKflXE4Dd7E i6-zF0BbyC4","adv-chi | Chi Roll Plane Changing":"CZDW3CY06Xg xjaA1MLDMs0","adv-chi | BOX Chi Rolls":"Vq2PLfd5w5g Gvd8tOROVQA","adv-chi | Chi Roll Timing":"AhjDG6nmfLA aphJGrZmTkk","adv-chi | Chi Transition Foundations":"pWmbZQUAZzo","adv-chi | First Fountain":"LJS7V1lEZvU uHgHnIY-N-0","adv-chi | Windmills":"OWO6mmZUV_M KFADE4BKnSg","adv-chi | Same time High Weaves":"F9wDSBiaKws A9W-cunR6tY","adv-chi | Same time Low Weaves":"rHNOg1wASAs Yjk4DafLNWw","adv-chi | Split time High Weaves":"kcRy_PTgnDg","adv-chi | Split time Low Weaves":"I-P1bn6QuCs HzjAUaj1a4Q","adv-chi | Horizontal Chi Roll (x4)":"h0wpBMGz6dM RwOU84xgAuY BWnjhKj4QTc _5s7z8SG4PA","adv-chi | Vi Chi Rolls (x4)":"MHNE-Q_bV7o Q1n2xxUMG7I fYcbNU-GCOU Pf7rm8cDIcI","adv-chi | Horizontal Weaves (x4)":"eAQgyvMipiM fgLcersNvEg vYWuW8ATEho q4pqiDqcBAg","adv-chi | Antispin ViChi (x4)":"kHnxRM6_rKs","adv-chi | Vi Chi body turning/isolation":"6k_hxAYs7-s","adv-chi | T-Roll same time":"YcxIone9QME","adv-chi | T-Roll Split Time":"tbDgOH0h9gg","adv-chi | T Roll Sweep":"ijy1CUlBZZM hBOEar0n7mc","adv-chi | Full TwisTees":"E2_dOAW9PS4","adv-chi | TwisTees – weaves, fountains, corkscrews":"AeDAv5-YAWs","adv-chi | Turning and pirouettes":"PxZmlifDsCQ","t-rolls | The T Roll":"YcxIone9QME tbDgOH0h9gg","t-rolls | Vertical Sweep":"ijy1CUlBZZM hBOEar0n7mc","t-rolls | Turning and pirouettes":"PxZmlifDsCQ"};
-function ytId(u){try{const x=new URL(u);const h=x.hostname.replace(/^(www|m)\./,"");let id="";if(h==="youtu.be")id=x.pathname.slice(1);else if(/(^|\.)youtube\.com$/.test(h))id=x.searchParams.get("v")||(x.pathname.match(/^\/(shorts|embed|live)\/([^/?]+)/)||[])[2]||"";return /^[\w-]{11}$/.test(id)?id:""}catch(e){return ""}}
-function demoIds(f,i){return (DEMOS[f.id+" | "+f.items[i][0]]||"").split(" ").filter(Boolean)}
-function frames(id){return '<div class="frames">'+[1,2,3].map(n=>`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hq${n}.jpg" onerror="this.style.visibility='hidden'">`).join("")+'</div>'}
-function thumbFor(f,i){let id=demoIds(f,i)[0];if(!id){const c=(videos[moveId(f,i)]||[]).map(v=>ytId(v.url)).find(Boolean);id=c||""}return id?`<img class="sthumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg">`:""}
-function renderDemos(){const box=document.getElementById("demos");if(!current)return;const ids=demoIds(families[current.fi],current.ii);
-box.innerHTML=ids.length?ids.map(id=>{const [t,pl]=DEMO_VIDS[id];return `<a class="vcard" href="https://www.youtube.com/watch?v=${id}&list=${DEMO_LISTS[pl]}" target="_blank" rel="noopener">${frames(id)}<span>${esc(t)} ↗<small>Master Flow Arts demo</small></span></a>`}).join(""):'<p class="hint">No Master Flow Arts demo video is matched to this move yet.</p>'}
-// Shared video links: stored as GitHub issues on the repo, read through the public API.
-const REPO="jamesssf/dragonstaff",VKEY="dragonstaff-videos";let videos={},videosLoaded=false;
-function moveId(f,i){return f.id+" | "+f.items[i][0]}
-function vidCount(f,i){return (videos[moveId(f,i)]||[]).length+demoIds(f,i).length}
-function safeUrl(u){try{const x=new URL(u.trim());return /^https?:$/.test(x.protocol)?x.href:null}catch(e){return null}}
-function parseIssues(list){const out={};for(const it of list){if(it.pull_request||!/^Video link:/i.test(it.title||""))continue;const b=it.body||"";const m=b.match(/^Move:\s*(.+)$/m),l=b.match(/^Link:\s*(\S+)/m);if(!m||!l)continue;const url=safeUrl(l[1]);if(!url)continue;const tt=b.match(/^Title:[ \t]*(\S.*)$/m);(out[m[1].trim()]=out[m[1].trim()]||[]).push({url,title:tt?tt[1].trim().slice(0,140):"",by:it.user&&it.user.login||"",issue:it.html_url})}return out}
-async function loadVideos(force){try{const c=JSON.parse(sessionStorage.getItem(VKEY)||"null");if(c&&!force&&Date.now()-c.t<120000){videos=c.v;videosLoaded=true;return refresh()}}catch(e){}
-try{let all=[];for(let p=1;p<=10;p++){const r=await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&per_page=100&page=${p}`,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error(r.status);const page=await r.json();all=all.concat(page);if(page.length<100)break}
-videos=parseIssues(all);videosLoaded=true;try{sessionStorage.setItem(VKEY,JSON.stringify({t:Date.now(),v:videos}))}catch(e){}}catch(e){videosLoaded="error"}refresh()}
-function refresh(){renderItems();if(current)renderShared()}
-function renderShared(){const box=document.getElementById("shared");if(!current)return;const f=families[current.fi],list=videos[moveId(f,current.ii)]||[];
-if(videosLoaded==="error"){box.innerHTML='<p>Could not load shared links right now. Try again later.</p>';return}
-if(!videosLoaded){box.innerHTML='<p>Loading shared links…</p>';return}
-box.innerHTML=list.length?list.map(v=>{let host="";try{host=new URL(v.url).hostname.replace(/^www\./,"")}catch(e){}const yid=ytId(v.url);if(yid)return `<a class="vcard" href="${esc(v.url)}" target="_blank" rel="noopener nofollow">${frames(yid)}<span>${esc(v.title||host)} ↗<small>${esc(host)}${v.by?" · added by "+esc(v.by):""}</small></span></a>`;return `<a href="${esc(v.url)}" target="_blank" rel="noopener nofollow">${esc(v.title||host)} ↗<small>${esc(host)}${v.by?" · added by "+esc(v.by):""}</small></a>`}).join(""):'<p>No video links yet for this move. Add the first one below.</p>'}
-function updateSubmit(){const a=document.getElementById("submitLink"),url=safeUrl(document.getElementById("newUrl").value);if(!current||!url){a.removeAttribute("href");a.setAttribute("aria-disabled","true");return}
-const f=families[current.fi],name=f.items[current.ii][0];const title="Video link: "+name;const body=`Move: ${moveId(f,current.ii)}\nLink: ${url}\nTitle: \n\n(Optional: add a short title for the video after "Title:".Submitted from the Dragonstaff skill tracker. Close this issue to remove the link.)`;
-a.href=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;a.setAttribute("aria-disabled","false")}
-document.getElementById("submitLink").addEventListener("click",()=>{sessionStorage.removeItem(VKEY);setTimeout(()=>loadVideos(true),60000)});
-function saveDetail(){if(!current)return;let f=families[current.fi];progress[key(f,current.ii)]={status:document.getElementById("status").value,date:document.getElementById("date").value,notes:document.getElementById("notes").value};persist();renderFamily()}
-function closeDetail(){document.getElementById("detail").classList.remove("open");current=null}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function exportData(){let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),progress},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dragonstaff-progress-backup.json";a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result);if(!obj.progress)throw Error("Invalid backup");progress=obj.progress;persist();renderFamily();alert("Progress imported.")}catch(err){alert("Could not read that backup file.")}};r.readAsText(file);e.target.value=""}
-function openImage(){let img=document.getElementById("treeImage");if(!img.hidden)window.open(img.src,"_blank","noopener")}
-renderFamilies();renderFamily();updateStats();loadVideos();document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadVideos()});if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
-</script></body></html>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const yid=v=>/^[\w-]{11}$/.test(v||'')?v:'';
+const LS='dragonstaff-tree-v1',CL='dragonstaff-map-collapsed',ROOT='__root';
+let doc=null,db=null,ro=false,sel=null,undo=[],saveT=null,dirty=false,collapsed=null,matches=[],mi=0;
+let view={x:0,y:0,k:.8},pos={};
+const kinds={root:'',tree:'Branch',group:'Group',skill:'Skill tree node',move:'Move',extra:'Move (from the older diagrams)'};
+const status=t=>$('#status').textContent=t;
+const kids=p=>doc.nodes.filter(n=>(n.p||null)===p).sort((a,b)=>a.o-b.o);
+const byId=id=>doc.nodes.find(n=>n.id===id);
+const cat=id=>doc.cats.find(c=>c.id===id);
+function color(n){while(n){if(n.c&&cat(n.c))return cat(n.c).color;n=byId(n.p)}return ''}
+function count(id){return kids(id).reduce((s,c)=>s+(c.k==='move'||c.k==='extra'?1:0)+count(c.id),0)}
+function desc(id){return kids(id).reduce((s,c)=>s+1+desc(c.id),0)}
+function isAnc(a,b){let n=byId(b);while(n){if(n.id===a)return true;n=byId(n.p)}return false}
+function snap(){undo.push(JSON.stringify(doc));if(undo.length>80)undo.shift();$('#undo').disabled=false}
+// ---------- saving: one db doc per node, live for everyone ----------
+const DEFCATS=[{id:'B',name:'Beginner',color:'#8fd16f'},{id:'I',name:'Intermediate',color:'#3fc4a8'},{id:'A',name:'Advanced',color:'#5fb6f0'},{id:'E',name:'Expert',color:'#c58af0'}];
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>(v[k]!==undefined&&(o[k]=canon(v[k])),o),{}):v;
+const body=n=>{const o={...n};delete o.id;o.p=o.p||null;return canon(o)};
+const ser=n=>JSON.stringify(body(n));
+const live=new Map();let liveCats;const busy=new Set(),again=new Set();
+function store(){dirty=true;try{localStorage.setItem(LS,JSON.stringify(doc))}catch(e){}clearTimeout(saveT);
+  if(!db){status('Saved in this browser only');return}
+  if(ro){status('View only: your changes are not saved');return}
+  status('Saving…');saveT=setTimeout(flush,600)}
+function flush(){if(!db||ro||!doc)return;
+  const want=new Map();
+  for(const n of doc.nodes){const t=ser(n);if(live.get(n.id)!==t)want.set(n.id,t)}
+  for(const id of live.keys())if(!byId(id))want.set(id,null);
+  for(const [id,t] of want)write('nodes/'+id,id,t);
+  if(liveCats!==undefined){const c=JSON.stringify(canon(doc.cats));if(c!==liveCats)write('meta/cats','#cats',c)}
+  if(!busy.size){dirty=false;status('Saved')}}
+async function write(path,key,t){
+  if(busy.has(key)){again.add(key);return}
+  busy.add(key);
+  try{const r=db.doc(path);
+    if(t===null)await r.delete();else await r.set(key==='#cats'?{cats:JSON.parse(t)}:JSON.parse(t));
+    if(key==='#cats')liveCats=t;else if(t===null)live.delete(key);else live.set(key,t);
+  }catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){ro=true;status('View only: your changes are not saved');busy.delete(key);return}
+    status('Not saved: '+(e&&e.message||'error')+' · retrying');setTimeout(flush,4000)}
+  busy.delete(key);
+  if(again.delete(key))flush();
+  else if(!busy.size&&!ro){dirty=false;if(!/Not saved/.test($('#status').textContent))status('Saved')}}
+let rT=null,rPending=false;
+const dragging=()=>(act&&act.t==='node'&&act.on)||(ld&&ld.on);
+function remoteRender(){clearTimeout(rT);rT=setTimeout(()=>{if(dragging()){rPending=true;return}if(sel&&!byId(sel))sel=null;render();panel()},120)}
+function applyNodes(qs){
+  const changes=typeof qs.docChanges==='function'&&doc?qs.docChanges():qs.docs.map(d=>({type:'added',doc:d}));
+  let hit=false;
+  for(const ch of changes){const id=ch.doc.id,old=live.get(id),mine=byId(id);
+    const local=busy.has(id)||(mine?ser(mine):undefined)!==old;
+    if(ch.type==='removed'){live.delete(id);if(!local&&mine){doc.nodes=doc.nodes.filter(x=>x.id!==id);hit=true}continue}
+    const d=ch.doc.data();if(!d)continue;const t=JSON.stringify(canon({...d,p:d.p||null}));live.set(id,t);
+    if(local)continue;
+    const n={id,...JSON.parse(t)};
+    if(mine)doc.nodes[doc.nodes.indexOf(mine)]=n;else doc.nodes.push(n);hit=true}
+  return hit}
+function changed(anchor){store();render(anchor);panel()}
+// ---------- learned (private to each person) ----------
+const LK='dragonstaff-learned';let learned=new Set(),me=null;const lq=new Map();
+try{learned=new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){}
+const isMove=n=>n&&(n.k==='move'||n.k==='extra');
+function learnedIn(id){return kids(id).reduce((s,c)=>s+(isMove(c)&&learned.has(c.id)?1:0)+learnedIn(c.id),0)}
+function setLearned(id,on){if(on)learned.add(id);else learned.delete(id);
+  try{localStorage.setItem(LK,JSON.stringify([...learned]))}catch(e){}
+  render();panel();
+  if(db&&me){const prev=lq.get(id)||Promise.resolve();const p=prev.then(()=>{const r=db.doc('data/users/'+me+'/'+id);return learned.has(id)?r.set({l:1}):r.delete()}).catch(e=>status('Tick not saved: '+(e&&e.message||'error')));lq.set(id,p)}}
+// ---------- filters ----------
+const fx=true;
+// tag groups stored on each move (tg), plus groups worked out from the tree
+const VOCAB={
+ type:['Roll','Spin','Pivot','Toss','Catch','Wrap','Isolation','Transition','Turn','Weave','Rewind / trap','Stall / pendulum','Rocking','Bridge','Pass','Stepping','Sweep','Translation','Float','Takeout / place-on'],
+ plane:['Horizontal','Vertical','Plane changing','Circular'],
+ hands:['One hand','Two hands'],timing:['Same time','Split time'],side:['Left','Right','Both sides'],palm:['Palms up','Palms down'],
+ body:['Hands','Wrists','Forearms','Elbows','Upper arms','Arms','Shoulders','Neck','Throat','Chest','Back','Head','Whole body'],
+ contact:['Single point','Caged'],
+ rot:['Rolling away','Rolling towards','Spinning forwards','Spinning backwards','Clockwise','Counter-clockwise','Antispin','Counter roll','Extra spins','Antiturn','Direction change','Back-to-front / front-to-back'],
+ tech:['Chi roll','T-roll','Pressed','Pressure','Darkside','Eccentric','Inside chi','Vi chi','Box','Fountain','Windmill','Twistee','Corkscrew','Superman','Steve / duckout','Combover','Prayer','Palmspin / pirouette','Propeller','Matrix','Caged','Continuous rolling','Halo','Angel','Conveyor','Devils roll','Wings','Helix','Fishtail','Head roll','Tracing','Tipping','Flip-flop','Confusatron','Timing','Extra beats','Static'],
+ role:['Foundation','Variation','Combination','Transition / link','Entry / exit'],
+ other:['Partner','Theory / goal']};
+const NS='Not stated';
+const GROUPS=[
+ {id:'prog',name:'My progress'},{id:'level',name:'Skill level'},{id:'lsrc',name:'Where the level comes from'},
+ {id:'type',name:'Movement type',tg:1},{id:'plane',name:'Movement plane',tg:1},{id:'hands',name:'Hand usage',tg:1},{id:'timing',name:'Hand timing',tg:1},
+ {id:'side',name:'Side',tg:1},{id:'palm',name:'Palm position',tg:1},{id:'body',name:'Body contact',tg:1},{id:'contact',name:'Contact style',tg:1},
+ {id:'rot',name:'Rotation and direction',tg:1},{id:'tech',name:'Technique',tg:1},{id:'role',name:'Combo role',tg:1},
+ {id:'src',name:'Source'},{id:'branch',name:'Skill tree'},{id:'req',name:'Needs first'},{id:'flag',name:'Flags'},{id:'other',name:'Other',tg:1}];
+let F={};try{F=JSON.parse(localStorage.getItem('dragonstaff-filters')||'{}')||{}}catch(e){F={}}
+let keepV=null,fOpen=false,fMatch=0;
+const skillOf=n=>{let x=byId(n.p);while(x&&x.k!=='skill')x=byId(x.p);return x};
+function levelNode(n){let x=n;while(x){if(x.c&&cat(x.c))return x;x=byId(x.p)}return null}
+function rootOf(n){let x=n;while(x&&x.p)x=byId(x.p);return x}
+function ready(n){const s=skillOf(n);if(!s||!s.req||!s.req.length)return true;
+  return s.req.every(r=>{const k=doc.nodes.find(x=>x.k==='skill'&&x.t===r);if(!k)return true;const ms=[];const w=id=>kids(id).forEach(c=>{if(isMove(c))ms.push(c);w(c.id)});w(k.id);return ms.every(m=>learned.has(m.id))})}
+let VC=new Map();
+function vals(n,g){const key=n.id+'|'+g;if(VC.has(key))return VC.get(key);const r=vals0(n,g);VC.set(key,r);return r}
+function vals0(n,g){
+  if(g==='prog')return learned.has(n.id)?['Learned']:(ready(n)?['Not learned','Ready to learn']:['Not learned']);
+  if(g==='level'){const l=levelNode(n);return l?[cat(l.c).name]:[]}
+  if(g==='lsrc'){const l=levelNode(n);return l?[l.est?'My estimate':'The skill trees']:[]}
+  if(g==='src')return [yid(n.v)?'Demo video':n.k==='extra'?'Older diagrams':'Added here'];
+  if(g==='branch'){const r=rootOf(n);return r?[r.t]:[]}
+  if(g==='req'){const s=skillOf(n);return s&&s.req?s.req.slice():[]}
+  if(g==='flag'){const o=[];if(n.dup&&n.dup.length)o.push('Possible duplicate');if(!yid(n.v))o.push('No video');return o}
+  return (n.tg&&n.tg[g])||[]}
+const active=()=>Object.keys(F).filter(g=>F[g]&&F[g].length);
+function passes(n,skip){for(const g of active()){if(g===skip)continue;const v=vals(n,g);const want=F[g];
+  if(!(want.includes(NS)&&!v.length)&&!v.some(x=>want.includes(x)))return false}return true}
+function filt(){keepV=null;fMatch=0;const act=active();if(!act.length)return;keepV=new Set();
+  for(const n of doc.nodes)if(isMove(n)&&passes(n)){fMatch++;let x=n;while(x&&!keepV.has(x.id)){keepV.add(x.id);x=byId(x.p)}}}
+const ok=n=>!keepV||keepV.has(n.id);
+const vk=p=>kids(p).filter(ok);
+const shut=id=>!keepV&&collapsed.has(id);
+function saveF(){try{localStorage.setItem('dragonstaff-filters',JSON.stringify(F))}catch(e){}}
+function groupVals(g){const set=new Set(),moves=doc.nodes.filter(isMove);
+  const base=g==='level'?doc.cats.map(c=>c.name):g==='prog'?['Learned','Not learned','Ready to learn']:g==='lsrc'?['The skill trees','My estimate']:g==='src'?['Demo video','Older diagrams','Added here']:VOCAB[g]||[];
+  base.forEach(v=>set.add(v));moves.forEach(m=>vals(m,g).forEach(v=>set.add(v)));(F[g]||[]).forEach(v=>set.add(v));
+  const out=[...set];if(GROUPS.find(x=>x.id===g).tg||g==='level'||g==='req')out.push(NS);return out}
+function filtUI(){const act=active(),n=act.reduce((s,g)=>s+F[g].length,0);
+  $('#fBtn').textContent=n?`Filters (${n})`:'Filters';$('#fBtn').classList.toggle('on',!!n);$('#fBtn').setAttribute('aria-expanded',fOpen);
+  $('#filters').classList.toggle('open',fOpen);
+  if(!doc)return;const total=doc.nodes.filter(isMove).length;
+  $('#fSum').textContent=n?`${fMatch} of ${total} moves match`:`${total} moves · no filters on`;
+  if(!fOpen)return;
+  const opened=new Set([...document.querySelectorAll('#fGroups details[open]')].map(d=>d.dataset.g));const first=!$('#fGroups').children.length;
+  const moves=doc.nodes.filter(isMove);
+  $('#fGroups').innerHTML=GROUPS.map(G=>{const g=G.id,sel=F[g]||[];
+    const pool=moves.filter(m=>passes(m,g));
+    const chips=groupVals(g).map(v=>{const c=pool.filter(m=>{const x=vals(m,g);return v===NS?!x.length:x.includes(v)}).length;const on=sel.includes(v);
+      if(!c&&!on&&(g==='req'||g==='branch'))return '';
+      const sw=g==='level'?(()=>{const k=doc.cats.find(c=>c.name===v);return k?`<span class="sw2" style="--c:${esc(k.color)}"></span>`:''})():'';
+      return `<button class="chip" data-fg="${g}" data-fv="${esc(v)}" aria-pressed="${on}"${!c&&!on?' disabled':''}>${sw}${esc(v)}<i>${c}</i></button>`}).join('');
+    const op=opened.has(g)||sel.length||(first&&['prog','level','type','plane'].includes(g));
+    return `<details data-g="${g}"${op?' open':''}><summary>${esc(G.name)}${sel.length?`<small>${sel.length}</small>`:''}</summary><div class="chips">${chips}</div></details>`}).join('')}
+$('#fBtn').onclick=()=>{fOpen=!fOpen;filtUI()};$('#fClose').onclick=()=>{fOpen=false;filtUI()};
+$('#fClear').onclick=()=>{F={};saveF();render();if(mode==='map')fit()};
+$('#fGroups').addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;const g=b.dataset.fg,v=b.dataset.fv;const a=F[g]||(F[g]=[]);
+  const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);if(!a.length)delete F[g];saveF();render();if(mode==='map')fit()});
+function renum(p){kids(p).forEach((n,i)=>n.o=i)}
+function saveCol(){try{localStorage.setItem(CL,JSON.stringify([...collapsed]))}catch(e){}}
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// ---------- layout ----------
+const HG=56,VG=10;
+let mode="map";try{mode=localStorage.getItem("dragonstaff-view")||"map"}catch(e){}
+function legend(){$('#legend').innerHTML=doc.cats.map(c=>`<span><i style="--c:${esc(c.color)}"></i>${esc(c.name)}</span>`).join('')+'<span><i class="d"></i>Dashed: from the older diagrams</span>'}
+function render(anchor){if(!doc)return;VC=new Map();filt();legend();filtUI();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
+function renderMap(anchor){
+  const before=anchor&&pos[anchor]?toScreen(pos[anchor].x,pos[anchor].y):null;
+  const vis=[];
+  const walk=(p,d)=>{for(const n of vk(p)){vis.push(n);if(!shut(n.id))walk(n.id,d+1)}};
+  walk(null,1);
+  const q=$('#q').value.trim().toLowerCase();
+  const html=[`<div class="nd root" data-id="${ROOT}">Dragonstaff</div>`];
+  for(const n of vis){
+    const k=vk(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id);
+    const m=q&&(n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q)));
+    html.push(`<div class="nd ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}">${learned.has(n.id)?'<span class="ck" aria-label="Learned">✓</span>':''}${esc(n.t)}${cnt?`<small>${(()=>{const l=learnedIn(n.id);return (l?l+' of ':'')+cnt+' move'+(cnt>1?'s':'')+(l?' learned':'')})()}</small>`:''}${n.k==='extra'?'<small>no video</small>':''}${k.length&&!keepV?`<button class="tg" data-tg="${n.id}" aria-label="${collapsed.has(n.id)?'Open':'Close'} branch">${collapsed.has(n.id)?'+'+desc(n.id):'−'}</button>`:''}</div>`);
+  }
+  $('#nodes').innerHTML=html.join('');
+  const el={},sz={};
+  document.querySelectorAll('#nodes .nd').forEach(e=>{el[e.dataset.id]=e;sz[e.dataset.id]=[e.offsetWidth,e.offsetHeight]});
+  // subtree heights
+  const H={};
+  const hgt=id=>{const ks=id===ROOT?vk(null):(shut(id)?[]:vk(id));const own=sz[id][1];if(!ks.length)return H[id]=own;const s=ks.reduce((a,c)=>a+hgt(c.id),0)+VG*(ks.length-1);return H[id]=Math.max(own,s)};
+  hgt(ROOT);
+  // split top branches left/right, balancing height
+  const tops=vk(null),side={};let L=0,R=0;
+  for(const t of tops){const s=t.side||(R<=L?'r':'l');side[t.id]=s;if(s==='r')R+=H[t.id]+VG*3;else L+=H[t.id]+VG*3}
+  pos={};
+  const [rw,rh]=sz[ROOT];pos[ROOT]={x:-rw/2,y:-rh/2,w:rw,h:rh,s:'c'};
+  const place=(n,x,yTop,s)=>{
+    const [w,h]=sz[n.id];const nx=s==='r'?x:x-w;const ny=yTop+H[n.id]/2-h/2;
+    pos[n.id]={x:nx,y:ny,w,h,s};
+    if(shut(n.id))return;
+    const ks=vk(n.id);if(!ks.length)return;
+    const tot=ks.reduce((a,c)=>a+H[c.id],0)+VG*(ks.length-1);let y=yTop+(H[n.id]-tot)/2;
+    for(const c of ks){place(c,s==='r'?nx+w+HG:nx-HG,y,s);y+=H[c.id]+VG}
+  };
+  for(const s of ['r','l']){
+    const ts=tops.filter(t=>side[t.id]===s);const tot=ts.reduce((a,t)=>a+H[t.id],0)+VG*3*(ts.length-1);let y=-tot/2;
+    for(const t of ts){place(t,s==='r'?rw/2+HG*1.4:-rw/2-HG*1.4,y,s);y+=H[t.id]+VG*3}
+  }
+  for(const id in pos){const e=el[id],p=pos[id];e.style.left=p.x+'px';e.style.top=p.y+'px';const tg=e.querySelector('.tg');if(tg)tg.classList.add(p.s==='l'?'l':'r')}
+  // edges
+  const paths=[];
+  const edge=(a,b,c)=>{const s=b.s,x1=s==='r'?a.x+a.w:a.x,y1=a.y+a.h/2,x2=s==='r'?b.x:b.x+b.w,y2=b.y+b.h/2,dx=(x2-x1)*.5;paths.push(`<path d="M${x1} ${y1}C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}" stroke="${esc(c||'var(--mut)')}"/>`)};
+  for(const n of vis){const p=n.p?pos[n.p]:pos[ROOT];if(p&&pos[n.id])edge(p,pos[n.id],color(n))}
+  $('#edges').innerHTML=paths.join('');
+  if(before&&pos[anchor]){const a=toScreen(pos[anchor].x,pos[anchor].y);view.x+=before[0]-a[0];view.y+=before[1]-a[1]}
+  apply();
+}
+// ---------- open / close ----------
+const one=false;
+function toggle(id){
+  if(collapsed.has(id)){collapsed.delete(id);
+    if(one){const n=byId(id);for(const s of kids(n.p||null))if(s.id!==id&&kids(s.id).length)collapsed.add(s.id)}}
+  else collapsed.add(id);
+  saveCol();render(id);if(one&&!collapsed.has(id))centerOn(id);
+}
+// ---------- view ----------
+function apply(){$('#world').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;const st=$('#stage');st.style.backgroundPosition=`${view.x}px ${view.y}px`;st.style.backgroundSize=`${22*view.k}px ${22*view.k}px`}
+function toScreen(x,y){return [x*view.k+view.x,y*view.k+view.y]}
+function zoomAt(f,cx,cy){const k=Math.min(2.5,Math.max(.12,view.k*f));const wx=(cx-view.x)/view.k,wy=(cy-view.y)/view.k;view.k=k;view.x=cx-wx*k;view.y=cy-wy*k;apply()}
+function fit(){const st=$('#stage').getBoundingClientRect();let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const id in pos){const p=pos[id];a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+p.w+30);d=Math.max(d,p.y+p.h)}if(a===Infinity)return;const k=Math.min(1.1,Math.max(.12,Math.min((st.width-40)/(c-a),(st.height-40)/(d-b))));view.k=k;view.x=(st.width-(c-a)*k)/2-a*k;view.y=(st.height-(d-b)*k)/2-b*k;apply()}
+function centerOn(id){if(mode==='list'){const r=document.querySelector(`.lr[data-id="${id}"]`);if(r)r.scrollIntoView({block:'center'});return}const p=pos[id];if(!p)return;const st=$('#stage').getBoundingClientRect();if(view.k<.7)view.k=.9;view.x=st.width/2-(p.x+p.w/2)*view.k;view.y=st.height/2-(p.y+p.h/2)*view.k;apply()}
+$('#zin').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2)};
+$('#zout').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2)};
+$('#fit').onclick=fit;
+$('#stage').addEventListener('wheel',e=>{e.preventDefault();const r=$('#stage').getBoundingClientRect();const mouse=e.ctrlKey||e.deltaMode===1||(e.deltaX===0&&Math.abs(e.deltaY)>=40&&Number.isInteger(e.deltaY));if(mouse)zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top);else{view.x-=e.deltaX;view.y-=e.deltaY;apply()}},{passive:false});
+// ---------- pointers: pan, pinch, drag nodes ----------
+const pts=new Map();let act=null;
+$('#stage').addEventListener('pointerdown',e=>{
+  if(e.target.closest('#zoom,.tg'))return;e.preventDefault();
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  $('#stage').setPointerCapture(e.pointerId);
+  if(pts.size===2){const [a,b]=[...pts.values()];act={t:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:view.x,vy:view.y};clearDrag();return}
+  const nd=e.target.closest('.nd');
+  act=nd?{t:'node',id:nd.dataset.id,x:e.clientX,y:e.clientY,on:false}:{t:'pan',x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+});
+$('#stage').addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!act)return;
+  if(act.t==='pinch'&&pts.size===2){const [a,b]=[...pts.values()];const r=$('#stage').getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);const k=Math.min(2.5,Math.max(.12,act.k*d/act.d));const cx=act.cx-r.left,cy=act.cy-r.top;const wx=(cx-act.vx)/act.k,wy=(cy-act.vy)/act.k;const ncx=(a.x+b.x)/2-r.left,ncy=(a.y+b.y)/2-r.top;view.k=k;view.x=ncx-wx*k;view.y=ncy-wy*k;apply();return}
+  if(act.t==='pan'){const dx=e.clientX-act.x,dy=e.clientY-act.y;if(Math.hypot(dx,dy)>3){act.moved=true;$('#stage').classList.add('panning')}view.x=act.vx+dx;view.y=act.vy+dy;apply();return}
+  if(act.t==='node'){
+    if(act.id===ROOT)return;
+    if(!act.on){if(Math.hypot(e.clientX-act.x,e.clientY-act.y)<7)return;act.on=true;const n=byId(act.id);$('#ghost').textContent=n.t;$('#ghost').style.display='block';const me=document.querySelector(`.nd[data-id="${act.id}"]`);if(me)me.classList.add('dim')}
+    const g=$('#ghost');g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+12)+'px';
+    // edge auto-pan
+    const r=$('#stage').getBoundingClientRect(),m=50;let px=0,py=0;if(e.clientX<r.left+m)px=10;if(e.clientX>r.right-m)px=-10;if(e.clientY<r.top+m)py=10;if(e.clientY>r.bottom-m)py=-10;if(px||py){view.x+=px;view.y+=py;apply()}
+    clearMarks();act.tgt=null;
+    const el=document.elementFromPoint(e.clientX,e.clientY),nd=el&&el.closest('.nd');if(!nd)return;
+    const id=nd.dataset.id;if(id===act.id||(id!==ROOT&&isAnc(act.id,id)))return;
+    const b=nd.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;
+    act.tgt=id;act.pos=id===ROOT?'inside':f<.22?'before':f>.78?'after':'inside';
+    nd.classList.add(act.pos==='inside'?'hit':act.pos);
+  }
+});
+function clearMarks(){document.querySelectorAll('.nd.hit,.nd.before,.nd.after').forEach(x=>x.classList.remove('hit','before','after'))}
+function clearDrag(){if(rPending){rPending=false;setTimeout(remoteRender)}$('#ghost').style.display='none';clearMarks();document.querySelectorAll('.nd.dim').forEach(x=>x.classList.remove('dim'))}
+function up(e){
+  if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);$('#stage').classList.remove('panning');
+  const a=act;if(pts.size===0)act=null;else if(a&&a.t==='pinch'){act=null;return}
+  if(!a)return;
+  if(a.t==='pan'&&!a.moved&&e.type==='pointerup'){select(null)}
+  if(a.t==='node'){
+    clearDrag();
+    if(!a.on){if(e.type==='pointerup'){const id=a.id===ROOT?null:a.id;select(id);if(one&&id&&kids(id).length)toggle(id)}return}
+    if(!a.tgt||e.type==='pointercancel')return;
+    moveNode(a.id,a.tgt,a.pos);
+  }
+}
+$('#stage').addEventListener('pointerup',up);$('#stage').addEventListener('pointercancel',up);
+$('#nodes').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;e.stopPropagation();toggle(b.dataset.tg)});
+$('#nodes').addEventListener('pointerdown',e=>{if(e.target.closest('.tg'))e.stopPropagation()});
+// ---------- outline ----------
+const grip='<svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg>';
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const li=n=>{const k=vk(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id),op=!shut(n.id);
+    const m=q&&(n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q)));
+    const lc=cnt?learnedIn(n.id):0;
+    return `<li data-id="${n.id}"><div class="lr ${n.k}${learned.has(n.id)?' done':''}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}"><span class="lh" data-lh="${n.id}" aria-label="Drag ${esc(n.t)}">${grip}</span>${isMove(n)&&!k.length?`<label class="lk"><input type="checkbox" data-lk="${n.id}"${learned.has(n.id)?' checked':''} aria-label="Learned ${esc(n.t)}"></label>`:`<button class="lc" data-lc="${n.id}" ${k.length?'':'style="visibility:hidden"'} aria-label="${op?'Close':'Open'}">${k.length?(op?'▼':'▶'):''}</button>`}<span class="lt">${esc(n.t)}</span><span class="lm">${cnt?(lc?lc+' of ':'')+cnt+' move'+(cnt>1?'s':'')+(lc?' learned':''):''}${n.k==='extra'?'no video':''}${yid(n.v)?`<a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Video ↗</a>`:''}</span></div>${k.length&&op?`<ul>${k.map(li).join('')}</ul>`:''}</li>`};
+  $('#list').innerHTML=`<ul>${vk(null).map(li).join('')}</ul>`;
+}
+$('#vMap').onclick=()=>{mode='map';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render();fit()};
+$('#vList').onclick=()=>{mode='list';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render()};
+$('#list').addEventListener('change',e=>{const b=e.target.closest('[data-lk]');if(b)setLearned(b.dataset.lk,b.checked)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;if(e.target.closest('.lk'))return;const c=e.target.closest('[data-lc]');if(c){toggle(c.dataset.lc);return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]')){select(r.dataset.id);if(one&&kids(r.dataset.id).length)toggle(r.dataset.id)}});
+let ld=null;
+$('#list').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-lh]');if(!h||e.button>0)return;e.preventDefault();ld={id:h.dataset.lh,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};h.setPointerCapture(e.pointerId)});
+function lclear(){document.querySelectorAll('.lr.hit,.bef,.aft').forEach(x=>x.classList.remove('hit','bef','aft'))}
+document.addEventListener('pointermove',e=>{
+  if(!ld||e.pointerId!==ld.pid)return;
+  if(!ld.on){if(Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6)return;ld.on=true;$('#ghost').textContent=byId(ld.id).t;$('#ghost').style.display='block';const r=document.querySelector(`.lr[data-id="${ld.id}"]`);if(r)r.classList.add('dim')}
+  const g=$('#ghost');g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+12)+'px';
+  const L=$('#list').getBoundingClientRect();if(e.clientY<L.top+50)$('#list').scrollTop-=12;if(e.clientY>L.bottom-50)$('#list').scrollTop+=12;
+  lclear();ld.tgt=null;const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest('.lr');if(!r)return;
+  const id=r.dataset.id;if(id===ld.id||isAnc(ld.id,id))return;const b=r.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;
+  ld.tgt=id;ld.pos=f<.25?'before':f>.75?'after':'inside';if(ld.pos==='inside')r.classList.add('hit');else r.parentElement.classList.add(ld.pos==='before'?'bef':'aft');
+});
+function lup(e){if(!ld||e.pointerId!==ld.pid)return;const d=ld;ld=null;if(rPending){rPending=false;setTimeout(remoteRender)}$('#ghost').style.display='none';lclear();document.querySelectorAll('.lr.dim').forEach(x=>x.classList.remove('dim'));if(!d.on||!d.tgt||e.type==='pointercancel')return;moveNode(d.id,d.tgt,d.pos)}
+document.addEventListener('pointerup',lup);document.addEventListener('pointercancel',lup);
+function moveNode(id,tgt,where){const n=byId(id),oldP=n.p||null;snap();
+  if(tgt===ROOT){n.p=null;n.o=1e6}
+  else{const t=byId(tgt);if(where==='inside'){n.p=t.id;n.o=1e6;collapsed.delete(t.id);saveCol()}else{n.p=t.p||null;n.o=t.o+(where==='before'?-.5:.5)}}
+  if(!n.p)delete n.side;renum(oldP);renum(n.p||null);sel=n.id;changed(n.p||ROOT);
+  const r=document.querySelector(`.lr[data-id="${n.id}"]`);if(r)r.scrollIntoView({block:'nearest'})}
+// ---------- panel ----------
+function select(id){sel=id;document.querySelectorAll('.lr.sel').forEach(x=>x.classList.remove('sel'));if(id){const r=document.querySelector(`.lr[data-id="${id}"]`);if(r)r.classList.add('sel')}document.querySelectorAll('.nd.sel').forEach(x=>x.classList.remove('sel'));if(id){const e=document.querySelector(`.nd[data-id="${id}"]`);if(e)e.classList.add('sel')}panel()}
+let nameSnap=false,noteSnap=false;
+function panel(){
+  const n=sel&&byId(sel);$('#panel').classList.toggle('open',!!n);if(!n)return;
+  nameSnap=noteSnap=false;
+  $('#pKind').textContent=kinds[n.k]||'Node';
+  if(document.activeElement!==$('#pName'))$('#pName').value=n.t;
+  if(document.activeElement!==$('#pNote'))$('#pNote').value=n.n||'';
+  $('#pCols').innerHTML=doc.cats.map(c=>`<button class="sw${n.c===c.id?' on':''}" data-cc="${esc(c.id)}" style="--c:${esc(c.color)}"><i></i>${esc(c.name)}</button>`).join('')+`<button class="sw${n.c?'':' on'}" data-cc="">Same as parent</button>`;
+  let info='';
+  if(isMove(n))info+=`<p><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pLearn"${learned.has(n.id)?' checked':''} style="width:20px;height:20px;margin:0"> I've learned this</label></p>`;
+  if(yid(n.v))info+=`<p><a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Watch the demo video ↗</a></p>`;
+  if(safe(n.u))info+=`<p><a href="${esc(safe(n.u))}" target="_blank" rel="noopener">Open the skill tree page ↗</a></p>`;
+  if(n.req&&n.req.length)info+=`<p>Needs first: ${n.req.map(esc).join(' · ')}</p>`;
+  if(n.tut&&n.tut.length)info+=`<p>Tutorials: ${n.tut.map(([v,t])=>yid(v)?`<a href="https://www.youtube.com/watch?v=${yid(v)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:'').join(' · ')}</p>`;
+  if(n.aka&&n.aka.length)info+=`<p>Also called: ${n.aka.map(esc).join(', ')}</p>`;
+  if(isMove(n)){const s=skillOf(n);if(s&&s.req&&s.req.length)info+=`<p>Needs first (from ${esc(s.t)}): ${s.req.map(esc).join(' · ')}</p>`;
+    const l=levelNode(n);if(l)info+=`<p>Level: ${esc(cat(l.c).name)}${l.est?' (my estimate)':''}</p>`;
+    if(n.dup&&n.dup.length)info+='<p>Possible duplicate of: '+n.dup.map(([id,r])=>{const o=byId(id);return o?`<a href="#" data-go="${esc(id)}">${esc(o.t)}</a> <span style="color:var(--mut)">(${esc(r)})</span>`:''}).filter(Boolean).join('; ')+'</p>'}
+  const cnt=count(n.id);if(cnt)info+=`<p>${cnt} move${cnt>1?'s':''} under this node.</p>`;
+  $('#pInfo').innerHTML=info?'<h2>About</h2>'+info:'';
+  if(isMove(n)){const groups=GROUPS.filter(G=>G.tg);
+    $('#pTags').innerHTML='<h2>Tags <button id="tEdit" style="min-height:30px;font-size:13px;margin-left:6px">'+(tagEdit?'Done':'Edit tags')+'</button></h2><div class="tags">'+groups.map(G=>{const have=(n.tg&&n.tg[G.id])||[];
+      const list=tagEdit?[...new Set([...VOCAB[G.id],...have])]:have;if(!list.length)return tagEdit?'':'';
+      return `<p><b>${esc(G.name)}</b><span class="chips">${list.map(v=>`<button class="chip" ${tagEdit?`data-tg2="${G.id}" data-tv="${esc(v)}"`:'tabindex="-1"'} aria-pressed="${have.includes(v)}">${esc(v)}</button>`).join('')}</span></p>`}).join('')+(!tagEdit&&!groups.some(G=>n.tg&&n.tg[G.id]&&n.tg[G.id].length)?'<p style="color:var(--mut)">No tags yet.</p>':'')+'</div>'}
+  else $('#pTags').innerHTML='';
+}
+$('#pClose').onclick=()=>select(null);
+let tagEdit=false;
+$('#pTags').addEventListener('click',e=>{if(e.target.id==='tEdit'){tagEdit=!tagEdit;panel();return}
+  const b=e.target.closest('[data-tg2]');const n=byId(sel);if(!b||!n)return;snap();const g=b.dataset.tg2,v=b.dataset.tv;
+  n.tg=JSON.parse(JSON.stringify(n.tg||{}));const a=n.tg[g]||(n.tg[g]=[]);const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);if(!a.length)delete n.tg[g];changed(sel)});
+$('#pInfo').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const id=a.dataset.go;let p=byId(byId(id).p);while(p){collapsed.delete(p.id);p=byId(p.p)}saveCol();sel=id;render();panel();centerOn(id)});
+$('#pInfo').addEventListener('change',e=>{if(e.target.id==='pLearn'&&sel)setLearned(sel,e.target.checked)});
+let nameT=null;
+$('#pName').addEventListener('input',()=>{const n=byId(sel);if(!n)return;if(!nameSnap){snap();nameSnap=true}n.t=$('#pName').value;store();clearTimeout(nameT);nameT=setTimeout(()=>render(sel),250)});
+$('#pName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pName').blur()}});
+$('#pNote').addEventListener('input',()=>{const n=byId(sel);if(!n)return;if(!noteSnap){snap();noteSnap=true}n.n=$('#pNote').value;store()});
+$('#pCols').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');const n=byId(sel);if(!b||!n)return;snap();if(b.dataset.cc)n.c=b.dataset.cc;else delete n.c;changed(sel)});
+function addNode(p,o){snap();const n={id:uid(),p,t:'New move',k:'move',o};doc.nodes.push(n);renum(p);if(p){collapsed.delete(p);saveCol()}sel=n.id;changed(p||ROOT);centerOn(n.id);setTimeout(()=>{$('#pName').focus();$('#pName').select()},30)}
+$('#pChild').onclick=()=>{const n=byId(sel);if(n)addNode(n.id,1e6)};
+$('#pSib').onclick=()=>{const n=byId(sel);if(n)addNode(n.p||null,n.o+.5)};
+let toastT=null;
+function del(n){const ids=[n.id];for(let i=0;i<ids.length;i++)doc.nodes.forEach(x=>{if(x.p===ids[i])ids.push(x.id)});snap();doc.nodes=doc.nodes.filter(x=>!ids.includes(x.id));renum(n.p||null);sel=null;changed(n.p||ROOT);$('#toastMsg').textContent=`Deleted “${n.t}”${ids.length>1?` and ${ids.length-1} under it`:''}`;$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}
+$('#pDel').onclick=()=>{const n=byId(sel);if(n)del(n)};
+function doUndo(){if(!undo.length)return;doc=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;$('#toast').style.display='none';if(sel&&!byId(sel))sel=null;changed()}
+$('#undo').onclick=doUndo;$('#toastUndo').onclick=doUndo;
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,dialog'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo();return}
+  const n=sel&&byId(sel);if(!n)return;
+  if(e.key==='Tab'){e.preventDefault();addNode(n.id,1e6)}
+  else if(e.key==='Enter'){e.preventDefault();addNode(n.p||null,n.o+.5)}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del(n)}
+  else if(e.key==='F2'){e.preventDefault();$('#pName').focus();$('#pName').select()}
+  else if(e.key===' '&&kids(n.id).length){e.preventDefault();toggle(n.id)}
+});
+// ---------- search ----------
+$('#q').addEventListener('input',()=>{const q=$('#q').value.trim().toLowerCase();matches=q?doc.nodes.filter(n=>n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q))):[];mi=0;
+  for(const m of matches){let p=byId(m.p);while(p){collapsed.delete(p.id);p=byId(p.p)}}saveCol();render();status(q?`${matches.length} found${matches.length>1?' · Enter for next':''}`:(db?'Saved':''));if(matches[0])centerOn(matches[0].id)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){mi=(mi+1)%matches.length;centerOn(matches[mi].id)}});
+// ---------- toolbar ----------
+$('#exp').onclick=()=>{if(!doc)return;collapsed.clear();saveCol();render();fit()};
+$('#col').onclick=()=>{if(!doc)return;collapsed=new Set(doc.nodes.filter(n=>n.k==='tree').map(n=>n.id));saveCol();render();fit()};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(doc,null,1));status('Copied the whole tree')}catch(e){status('Copy was blocked by the browser')}};
+function catsUI(){$('#cats').innerHTML=doc.cats.map(c=>`<div class="cat"><input type="color" value="${esc(c.color)}" data-cc="${esc(c.id)}" aria-label="Shade for ${esc(c.name)}"><input type="text" value="${esc(c.name)}" data-cn="${esc(c.id)}" aria-label="Name"><button data-cx="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">✕</button></div>`).join('')}
+$('#colors').onclick=()=>{if(!doc)return;snap();catsUI();$('#catDlg').showModal()};
+$('#cats').addEventListener('input',e=>{const t=e.target,c=cat(t.dataset.cc||t.dataset.cn);if(!c)return;if(t.dataset.cc)c.color=t.value;else c.name=t.value;store();render();panel()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const id=b.dataset.cx;doc.cats=doc.cats.filter(c=>c.id!==id);doc.nodes.forEach(n=>{if(n.c===id)delete n.c});catsUI();changed()});
+$('#addCat').onclick=()=>{doc.cats.push({id:'c'+Date.now().toString(36),name:'New colour',color:'#e85d75'});catsUI();changed()};
+$('#catDone').onclick=()=>$('#catDlg').close();
+new ResizeObserver(()=>apply()).observe($('#stage'));
+// ---------- load ----------
+function boot(d){doc=d;filtUI();
+  try{const s=JSON.parse(localStorage.getItem(CL)||'null');if(s)collapsed=new Set(s)}catch(e){}
+  if(!collapsed)collapsed=new Set(doc.nodes.filter(n=>n.k==='skill').map(n=>n.id));
+  render();if(mode==='map')fit()}
+let local=null;try{local=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+window.addEventListener('pagehide',()=>{if(dirty&&db)flush()});
+(async()=>{
+  const timer=setTimeout(()=>{if(!doc){if(local){boot(local);status('Could not reach the saved tree; showing this browser’s copy (not saved)');ro=true}else status('Could not load the tree. Reload to try again.')}},10000);
+  try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(timer);
+    if(!window.claude&&/^https?:$/.test(location.protocol)){ // standalone copy (GitHub Pages)
+      if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+      if(!document.querySelector('link[rel=manifest]')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l)}}
+    if(local){boot(local);status('Saved in this browser only');return}
+    try{const r=await fetch('seed.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();if(d&&Array.isArray(d.nodes)){boot(d);status('Saved in this browser only');return}}catch(e){}
+    status('Sign in to claude.ai to load the tree');return}
+  const fail=e=>{clearTimeout(timer);if(!doc){if(local){ro=true;boot(local);status('Could not reach the saved tree; showing this browser’s copy (not saved)')}else status('Could not load the tree: '+(e&&e.message||'error'))}else status('Live updates stopped: '+(e&&e.message||'error')+'. Reload to reconnect.')};
+  (async()=>{try{const u=await window.claude.use('user');me=u?await u.id():null}catch(e){me=null}
+    if(!me)return;
+    db.collection('data/users/'+me).onSnapshot(qs=>{if(qs.metadata&&qs.metadata.fromCache&&!qs.docs.length)return;
+      const mine=new Set(qs.docs.filter(d=>d.exists).map(d=>d.id));
+      if(!mine.size&&learned.size&&!qs.metadata?.fromCache&&!localStorage.getItem(LK+'-moved')){for(const id of learned)setLearned(id,true);try{localStorage.setItem(LK+'-moved','1')}catch(e){}return}
+      learned=mine;try{localStorage.setItem(LK,JSON.stringify([...learned]))}catch(e){}if(doc){render();panel()}},()=>{});
+  })();
+  let cats=null;
+  db.doc('meta/cats').onSnapshot(s=>{const d=s.exists?s.data():null;const t=d&&Array.isArray(d.cats)?JSON.stringify(canon(d.cats)):null;
+    const mine=doc?JSON.stringify(canon(doc.cats)):undefined;const local=busy.has('#cats')||(doc&&liveCats!==undefined&&mine!==liveCats);
+    liveCats=t;if(t===null)return;cats=JSON.parse(t);if(doc&&!local){doc.cats=JSON.parse(t);remoteRender()}},fail);
+  db.collection('nodes').onSnapshot(qs=>{
+    if(!doc){
+      if(!qs.docs.length){if(qs.metadata&&qs.metadata.fromCache)return;clearTimeout(timer);status('No tree has been saved here yet.');return}
+      clearTimeout(timer);const d={nodes:[],cats:cats||DEFCATS.map(c=>({...c}))};doc=d;applyNodes(qs);doc=null;boot(d);status(ro?'View only':'Saved · edits show live for everyone');return}
+    if(applyNodes(qs))remoteRender()},fail);
+})();
+}
+</script>
+</body>
+</html>
