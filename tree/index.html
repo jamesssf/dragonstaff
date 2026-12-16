@@ -76,6 +76,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .lr.sel{box-shadow:0 0 0 2px var(--sel)}.lr.match{background:color-mix(in srgb,#ffd34d 30%,var(--card))}
 .lr.hit{outline:3px solid var(--acc)}.lr.dim{opacity:.35}.bef>.lr{box-shadow:0 -4px 0 var(--acc)}.aft>.lr{box-shadow:0 4px 0 var(--acc)}
 .lh{width:34px;height:36px;flex:none;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut)}.lh svg{width:12px;height:18px;fill:currentColor}
+.lk{width:28px;display:flex;justify-content:center;flex:none}.lk input{width:20px;height:20px;margin:0;accent-color:var(--c,var(--acc));cursor:pointer}.lr.done .lt{color:var(--mut)}.nd .ck{color:var(--c,var(--acc));font-weight:800;margin-right:4px}
 .lc{width:28px;min-height:30px;padding:0;border:0;background:none;color:var(--mut);font-size:12px;flex:none}
 .lt{flex:1;overflow-wrap:anywhere;padding:4px 0}.lm{font-size:12.5px;color:var(--mut);white-space:nowrap}.lm a{color:var(--acc);font-weight:600;text-decoration:none;margin-left:6px}
 @media(max-width:760px){#wrap{grid-template-columns:1fr;grid-template-rows:1fr auto}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46vh}#hint{display:none}.wide{display:none}}
@@ -178,6 +179,15 @@ function applyNodes(qs){
     if(mine)doc.nodes[doc.nodes.indexOf(mine)]=n;else doc.nodes.push(n);hit=true}
   return hit}
 function changed(anchor){store();render(anchor);panel()}
+// ---------- learned (private to each person) ----------
+const LK='dragonstaff-learned';let learned=new Set(),me=null;const lq=new Map();
+try{learned=new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){}
+const isMove=n=>n&&(n.k==='move'||n.k==='extra');
+function learnedIn(id){return kids(id).reduce((s,c)=>s+(isMove(c)&&learned.has(c.id)?1:0)+learnedIn(c.id),0)}
+function setLearned(id,on){if(on)learned.add(id);else learned.delete(id);
+  try{localStorage.setItem(LK,JSON.stringify([...learned]))}catch(e){}
+  render();panel();
+  if(db&&me){const prev=lq.get(id)||Promise.resolve();const p=prev.then(()=>{const r=db.doc('data/users/'+me+'/'+id);return learned.has(id)?r.set({l:1}):r.delete()}).catch(e=>status('Tick not saved: '+(e&&e.message||'error')));lq.set(id,p)}}
 // ---------- filters ----------
 const fx=true;let fv=false;try{fv=localStorage.getItem('dragonstaff-fv')==='1'}catch(e){}
 let keepV=null;
@@ -205,7 +215,7 @@ function renderMap(anchor){
   for(const n of vis){
     const k=vk(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id);
     const m=q&&(n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q)));
-    html.push(`<div class="nd ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}">${esc(n.t)}${cnt?`<small>${cnt} move${cnt>1?'s':''}</small>`:''}${n.k==='extra'?'<small>no video</small>':''}${k.length&&!keepV?`<button class="tg" data-tg="${n.id}" aria-label="${collapsed.has(n.id)?'Open':'Close'} branch">${collapsed.has(n.id)?'+'+desc(n.id):'−'}</button>`:''}</div>`);
+    html.push(`<div class="nd ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}">${learned.has(n.id)?'<span class="ck" aria-label="Learned">✓</span>':''}${esc(n.t)}${cnt?`<small>${(()=>{const l=learnedIn(n.id);return (l?l+' of ':'')+cnt+' move'+(cnt>1?'s':'')+(l?' learned':'')})()}</small>`:''}${n.k==='extra'?'<small>no video</small>':''}${k.length&&!keepV?`<button class="tg" data-tg="${n.id}" aria-label="${collapsed.has(n.id)?'Open':'Close'} branch">${collapsed.has(n.id)?'+'+desc(n.id):'−'}</button>`:''}</div>`);
   }
   $('#nodes').innerHTML=html.join('');
   const el={},sz={};
@@ -309,12 +319,14 @@ function renderList(){
   const q=$('#q').value.trim().toLowerCase();
   const li=n=>{const k=vk(n.id),c=color(n),cnt=(n.k==='move'||n.k==='extra')?0:count(n.id),op=!shut(n.id);
     const m=q&&(n.t.toLowerCase().includes(q)||(n.aka||[]).some(a=>a.toLowerCase().includes(q)));
-    return `<li data-id="${n.id}"><div class="lr ${n.k}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}"><span class="lh" data-lh="${n.id}" aria-label="Drag ${esc(n.t)}">${grip}</span><button class="lc" data-lc="${n.id}" ${k.length?'':'style="visibility:hidden"'} aria-label="${op?'Close':'Open'}">${k.length?(op?'▼':'▶'):''}</button><span class="lt">${esc(n.t)}</span><span class="lm">${cnt?cnt+' move'+(cnt>1?'s':''):''}${n.k==='extra'?'no video':''}${yid(n.v)?`<a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Video ↗</a>`:''}</span></div>${k.length&&op?`<ul>${k.map(li).join('')}</ul>`:''}</li>`};
+    const lc=cnt?learnedIn(n.id):0;
+    return `<li data-id="${n.id}"><div class="lr ${n.k}${learned.has(n.id)?' done':''}${n.id===sel?' sel':''}${m?' match':''}" data-id="${n.id}" style="--c:${esc(c)}"><span class="lh" data-lh="${n.id}" aria-label="Drag ${esc(n.t)}">${grip}</span>${isMove(n)&&!k.length?`<label class="lk"><input type="checkbox" data-lk="${n.id}"${learned.has(n.id)?' checked':''} aria-label="Learned ${esc(n.t)}"></label>`:`<button class="lc" data-lc="${n.id}" ${k.length?'':'style="visibility:hidden"'} aria-label="${op?'Close':'Open'}">${k.length?(op?'▼':'▶'):''}</button>`}<span class="lt">${esc(n.t)}</span><span class="lm">${cnt?(lc?lc+' of ':'')+cnt+' move'+(cnt>1?'s':'')+(lc?' learned':''):''}${n.k==='extra'?'no video':''}${yid(n.v)?`<a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Video ↗</a>`:''}</span></div>${k.length&&op?`<ul>${k.map(li).join('')}</ul>`:''}</li>`};
   $('#list').innerHTML=`<ul>${vk(null).map(li).join('')}</ul>`;
 }
 $('#vMap').onclick=()=>{mode='map';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render();fit()};
 $('#vList').onclick=()=>{mode='list';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render()};
-$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-lc]');if(c){toggle(c.dataset.lc);return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]')){select(r.dataset.id);if(one&&kids(r.dataset.id).length)toggle(r.dataset.id)}});
+$('#list').addEventListener('change',e=>{const b=e.target.closest('[data-lk]');if(b)setLearned(b.dataset.lk,b.checked)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;if(e.target.closest('.lk'))return;const c=e.target.closest('[data-lc]');if(c){toggle(c.dataset.lc);return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]')){select(r.dataset.id);if(one&&kids(r.dataset.id).length)toggle(r.dataset.id)}});
 let ld=null;
 $('#list').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-lh]');if(!h||e.button>0)return;e.preventDefault();ld={id:h.dataset.lh,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};h.setPointerCapture(e.pointerId)});
 function lclear(){document.querySelectorAll('.lr.hit,.bef,.aft').forEach(x=>x.classList.remove('hit','bef','aft'))}
@@ -345,6 +357,7 @@ function panel(){
   if(document.activeElement!==$('#pNote'))$('#pNote').value=n.n||'';
   $('#pCols').innerHTML=doc.cats.map(c=>`<button class="sw${n.c===c.id?' on':''}" data-cc="${esc(c.id)}" style="--c:${esc(c.color)}"><i></i>${esc(c.name)}</button>`).join('')+`<button class="sw${n.c?'':' on'}" data-cc="">Same as parent</button>`;
   let info='';
+  if(isMove(n))info+=`<p><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pLearn"${learned.has(n.id)?' checked':''} style="width:20px;height:20px;margin:0"> I've learned this</label></p>`;
   if(yid(n.v))info+=`<p><a href="https://www.youtube.com/watch?v=${yid(n.v)}" target="_blank" rel="noopener">Watch the demo video ↗</a></p>`;
   if(safe(n.u))info+=`<p><a href="${esc(safe(n.u))}" target="_blank" rel="noopener">Open the skill tree page ↗</a></p>`;
   if(n.req&&n.req.length)info+=`<p>Needs first: ${n.req.map(esc).join(' · ')}</p>`;
@@ -354,6 +367,7 @@ function panel(){
   $('#pInfo').innerHTML=info?'<h2>About</h2>'+info:'';
 }
 $('#pClose').onclick=()=>select(null);
+$('#pInfo').addEventListener('change',e=>{if(e.target.id==='pLearn'&&sel)setLearned(sel,e.target.checked)});
 let nameT=null;
 $('#pName').addEventListener('input',()=>{const n=byId(sel);if(!n)return;if(!nameSnap){snap();nameSnap=true}n.t=$('#pName').value;store();clearTimeout(nameT);nameT=setTimeout(()=>render(sel),250)});
 $('#pName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pName').blur()}});
@@ -406,6 +420,13 @@ window.addEventListener('pagehide',()=>{if(dirty&&db)flush()});
   try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
   if(!db){clearTimeout(timer);if(local){boot(local);status('Saved in this browser only')}else status('Sign in to claude.ai to load the tree');return}
   const fail=e=>{clearTimeout(timer);if(!doc){if(local){ro=true;boot(local);status('Could not reach the saved tree; showing this browser’s copy (not saved)')}else status('Could not load the tree: '+(e&&e.message||'error'))}else status('Live updates stopped: '+(e&&e.message||'error')+'. Reload to reconnect.')};
+  (async()=>{try{const u=await window.claude.use('user');me=u?await u.id():null}catch(e){me=null}
+    if(!me)return;
+    db.collection('data/users/'+me).onSnapshot(qs=>{if(qs.metadata&&qs.metadata.fromCache&&!qs.docs.length)return;
+      const mine=new Set(qs.docs.filter(d=>d.exists).map(d=>d.id));
+      if(!mine.size&&learned.size&&!qs.metadata?.fromCache&&!localStorage.getItem(LK+'-moved')){for(const id of learned)setLearned(id,true);try{localStorage.setItem(LK+'-moved','1')}catch(e){}return}
+      learned=mine;try{localStorage.setItem(LK,JSON.stringify([...learned]))}catch(e){}if(doc){render();panel()}},()=>{});
+  })();
   let cats=null;
   db.doc('meta/cats').onSnapshot(s=>{const d=s.exists?s.data():null;const t=d&&Array.isArray(d.cats)?JSON.stringify(canon(d.cats)):null;
     const mine=doc?JSON.stringify(canon(doc.cats)):undefined;const local=busy.has('#cats')||(doc&&liveCats!==undefined&&mine!==liveCats);
