@@ -18,7 +18,9 @@ button:hover{border-color:var(--acc)}:focus-visible{outline:2px solid var(--sel)
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #app{display:grid;grid-template-rows:auto 1fr;height:100%}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(12px,2vw);border-bottom:1px solid var(--line);background:var(--bg);z-index:3}
-h1{font:700 22px/1 Rubik,system-ui,sans-serif;margin:0 8px 0 0}
+h1{font:700 22px/1 Rubik,system-ui,sans-serif;margin:0}
+.ttl{display:flex;flex-direction:column;gap:6px;margin-right:8px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mut)}#legend span{display:inline-flex;align-items:center;gap:5px}#legend i{width:16px;height:10px;border-radius:3px;border:2.5px solid var(--c,var(--mut));background:var(--card)}#legend i.d{border-style:dashed}
 #q{flex:1 1 160px;max-width:300px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
 #status{font-size:13px;color:var(--mut);margin-left:auto}
 #wrap{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto}
@@ -67,9 +69,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button.on{background:var(--ink);color:var(--bg)}
 #list{overflow:auto;padding:12px max(12px,2vw) 80px;display:none}
 #wrap.list #list{display:block}#wrap.list #stage{display:none}
+.lr.extra{border-style:dashed}
 #list ul{list-style:none;margin:0;padding:0}#list ul ul{margin-left:22px;border-left:1px dashed var(--line);padding-left:4px}
 .lr{display:flex;align-items:center;gap:4px;margin:3px 0;padding:2px 8px 2px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:9px;min-height:42px;cursor:pointer;max-width:900px}
-.lr.tree .lt{font:700 17px Rubik,system-ui,sans-serif}.lr.group .lt,.lr.skill .lt{font-weight:600}.lr.extra{border-style:dashed}
+.lr.tree .lt{font:700 17px Rubik,system-ui,sans-serif}.lr.group .lt,.lr.skill .lt{font-weight:600}
 .lr.sel{box-shadow:0 0 0 2px var(--sel)}.lr.match{background:color-mix(in srgb,#ffd34d 30%,var(--card))}
 .lr.hit{outline:3px solid var(--acc)}.lr.dim{opacity:.35}.bef>.lr{box-shadow:0 -4px 0 var(--acc)}.aft>.lr{box-shadow:0 4px 0 var(--acc)}
 .lh{width:34px;height:36px;flex:none;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut)}.lh svg{width:12px;height:18px;fill:currentColor}
@@ -81,7 +84,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <body>
 <div id="app">
 <header>
-<h1>Dragonstaff move tree</h1>
+<div class="ttl"><h1>Dragonstaff move tree</h1><div id="legend" aria-label="Legend"></div></div>
 <div class="seg" role="group" aria-label="View"><button id="vMap" class="on">Map</button><button id="vList">Outline</button></div>
 <input id="q" type="search" placeholder="Find a move…" aria-label="Find a move">
 <button id="fit">Fit</button>
@@ -122,7 +125,7 @@ const yid=v=>/^[\w-]{11}$/.test(v||'')?v:'';
 const LS='dragonstaff-tree-v1',CL='dragonstaff-map-collapsed',ROOT='__root';
 let doc=null,db=null,ro=false,sel=null,undo=[],saveT=null,dirty=false,collapsed=null,matches=[],mi=0;
 let view={x:0,y:0,k:.8},pos={};
-const kinds={root:'',tree:'Branch',group:'Group',skill:'Skill tree node',move:'Move',extra:'Move (older diagram, no video)'};
+const kinds={root:'',tree:'Branch',group:'Group',skill:'Skill tree node',move:'Move',extra:'Move'};
 const status=t=>$('#status').textContent=t;
 const kids=p=>doc.nodes.filter(n=>(n.p||null)===p).sort((a,b)=>a.o-b.o);
 const byId=id=>doc.nodes.find(n=>n.id===id);
@@ -190,7 +193,8 @@ const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // ---------- layout ----------
 const HG=56,VG=10;
 let mode="map";try{mode=localStorage.getItem("dragonstaff-view")||"map"}catch(e){}
-function render(anchor){if(!doc)return;filt();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
+function legend(){$('#legend').innerHTML=doc.cats.map(c=>`<span><i style="--c:${esc(c.color)}"></i>${esc(c.name)}</span>`).join('')+'<span><i class="d"></i>Dashed: no video</span>'}
+function render(anchor){if(!doc)return;filt();legend();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
 function renderMap(anchor){
   const before=anchor&&pos[anchor]?toScreen(pos[anchor].x,pos[anchor].y):null;
   const vis=[];
@@ -345,7 +349,7 @@ function panel(){
   if(safe(n.u))info+=`<p><a href="${esc(safe(n.u))}" target="_blank" rel="noopener">Open the skill tree page ↗</a></p>`;
   if(n.req&&n.req.length)info+=`<p>Needs first: ${n.req.map(esc).join(' · ')}</p>`;
   if(n.tut&&n.tut.length)info+=`<p>Tutorials: ${n.tut.map(([v,t])=>yid(v)?`<a href="https://www.youtube.com/watch?v=${yid(v)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:'').join(' · ')}</p>`;
-  if(n.aka&&n.aka.length)info+=`<p>On the older diagrams as: ${n.aka.map(esc).join(', ')}</p>`;
+  if(n.aka&&n.aka.length)info+=`<p>Also called: ${n.aka.map(esc).join(', ')}</p>`;
   const cnt=count(n.id);if(cnt)info+=`<p>${cnt} move${cnt>1?'s':''} under this node.</p>`;
   $('#pInfo').innerHTML=info?'<h2>About</h2>'+info:'';
 }
