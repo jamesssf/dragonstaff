@@ -126,6 +126,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </div>
 <div id="ghost"></div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<dialog id="mvDlg" aria-labelledby="mvMsg"><p id="mvMsg" style="font:600 18px/1.35 Rubik,system-ui,sans-serif;margin:0 0 6px"></p><p id="mvSub" style="color:var(--mut);margin:0 0 12px"></p><div class="row" style="justify-content:flex-end"><button id="mvNo">Cancel</button><button class="pri" id="mvOk">Move</button></div></dialog>
 <dialog id="catDlg"><h2 style="margin:0 0 6px;font:700 22px Rubik,sans-serif">Colours</h2><p style="color:var(--mut);margin:0 0 8px">Name each colour and pick its shade. A node without its own colour takes its parent's.</p><div id="cats"></div><div class="row" style="margin-top:12px"><button id="addCat">+ Colour</button><button class="pri" id="catDone" style="margin-left:auto">Done</button></div></dialog>
 <script>
 {
@@ -379,7 +380,7 @@ function up(e){
     clearDrag();
     if(!a.on){if(e.type==='pointerup'){const id=a.id===ROOT?null:a.id;select(id);if(one&&id&&kids(id).length)toggle(id)}return}
     if(!a.tgt||e.type==='pointercancel')return;
-    moveNode(a.id,a.tgt,a.pos);
+    askMove(a.id,a.tgt,a.pos);
   }
 }
 $('#stage').addEventListener('pointerup',up);$('#stage').addEventListener('pointercancel',up);
@@ -411,8 +412,18 @@ document.addEventListener('pointermove',e=>{
   const id=r.dataset.id;if(id===ld.id||isAnc(ld.id,id))return;const b=r.getBoundingClientRect(),f=(e.clientY-b.top)/b.height;
   ld.tgt=id;ld.pos=f<.25?'before':f>.75?'after':'inside';if(ld.pos==='inside')r.classList.add('hit');else r.parentElement.classList.add(ld.pos==='before'?'bef':'aft');
 });
-function lup(e){if(!ld||e.pointerId!==ld.pid)return;const d=ld;ld=null;if(rPending){rPending=false;setTimeout(remoteRender)}$('#ghost').style.display='none';lclear();document.querySelectorAll('.lr.dim').forEach(x=>x.classList.remove('dim'));if(!d.on||!d.tgt||e.type==='pointercancel')return;moveNode(d.id,d.tgt,d.pos)}
+function lup(e){if(!ld||e.pointerId!==ld.pid)return;const d=ld;ld=null;if(rPending){rPending=false;setTimeout(remoteRender)}$('#ghost').style.display='none';lclear();document.querySelectorAll('.lr.dim').forEach(x=>x.classList.remove('dim'));if(!d.on||!d.tgt||e.type==='pointercancel')return;askMove(d.id,d.tgt,d.pos)}
 document.addEventListener('pointerup',lup);document.addEventListener('pointercancel',lup);
+let pend=null;
+function askMove(id,tgt,where){const n=byId(id);if(!n)return;const t=tgt===ROOT?null:byId(tgt);if(tgt!==ROOT&&!t)return;
+  const parent=where==='inside'?t:(t?byId(t.p):null);if(where==='inside'&&(n.p||null)===(t?t.id:null))return;
+  pend={id,tgt,where};
+  $('#mvMsg').textContent=tgt===ROOT?`Move “${n.t}” to the top level?`:where==='inside'?`Move “${n.t}” under “${t.t}”?`:`Move “${n.t}” ${where==='before'?'above':'below'} “${t.t}”${parent?` in “${parent.t}”`:''}?`;
+  const k=desc(id);$('#mvSub').textContent=k?`Everything under it (${k} item${k>1?'s':''}) moves too.`:'';
+  $('#mvDlg').showModal();$('#mvOk').focus()}
+$('#mvOk').onclick=()=>{const p=pend;pend=null;$('#mvDlg').close();if(p)moveNode(p.id,p.tgt,p.where)};
+$('#mvNo').onclick=()=>{pend=null;$('#mvDlg').close()};
+$('#mvDlg').addEventListener('close',()=>{pend=null});
 function moveNode(id,tgt,where){const n=byId(id),oldP=n.p||null;snap();
   if(tgt===ROOT){n.p=null;n.o=1e6}
   else{const t=byId(tgt);if(where==='inside'){n.p=t.id;n.o=1e6;collapsed.delete(t.id);saveCol()}else{n.p=t.p||null;n.o=t.o+(where==='before'?-.5:.5)}}
