@@ -87,7 +87,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <button id="fit">Fit</button>
 <button id="exp" class="wide">Expand all</button>
 <button id="col">Collapse</button>
-<button id="one" aria-pressed="false" title="Opening a branch closes the branches beside it">One branch at a time</button>
+<button id="one" aria-pressed="false" title="Tap a node to open its branch; the branches beside it close">One branch at a time: Off</button>
 <button id="undo" disabled>Undo</button>
 <button id="colors">Colours</button>
 <button id="copy" class="wide">Copy JSON</button>
@@ -96,7 +96,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div id="wrap">
 <div id="list"></div>
 <div id="stage"><div id="world"><svg id="edges" width="1" height="1"></svg><div id="nodes"></div></div>
-<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch. Turn on “One branch at a time” to keep only the branch you open.</p>
+<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch. Turn on “One branch at a time” and tap a node to open just that branch.</p>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 </div>
 <aside id="panel">
@@ -195,8 +195,8 @@ function toggle(id){
   else collapsed.add(id);
   saveCol();render(id);if(one&&!collapsed.has(id))centerOn(id);
 }
-function oneUI(){$('#one').setAttribute('aria-pressed',one)}
-$('#one').onclick=()=>{one=!one;try{localStorage.setItem('dragonstaff-one',one?'1':'0')}catch(e){}oneUI();
+function oneUI(){$('#one').setAttribute('aria-pressed',one);$('#one').textContent='One branch at a time: '+(one?'On':'Off')}
+$('#one').onclick=()=>{if(!doc)return;one=!one;try{localStorage.setItem('dragonstaff-one',one?'1':'0')}catch(e){}oneUI();
   if(one){const s=sel&&byId(sel);const keep=new Set();let n=s;while(n){keep.add(n.id);n=byId(n.p)}
     for(const x of doc.nodes)if(kids(x.id).length&&!keep.has(x.id)&&x.p)collapsed.add(x.id);
     if(!s)for(const t of kids(null))for(const g of kids(t.id))if(kids(g.id).length)collapsed.add(g.id);
@@ -248,7 +248,7 @@ function up(e){
   if(a.t==='pan'&&!a.moved&&e.type==='pointerup'){select(null)}
   if(a.t==='node'){
     clearDrag();
-    if(!a.on){if(e.type==='pointerup')select(a.id===ROOT?null:a.id);return}
+    if(!a.on){if(e.type==='pointerup'){const id=a.id===ROOT?null:a.id;select(id);if(one&&id&&kids(id).length)toggle(id)}return}
     if(!a.tgt||e.type==='pointercancel')return;
     moveNode(a.id,a.tgt,a.pos);
   }
@@ -267,7 +267,7 @@ function renderList(){
 }
 $('#vMap').onclick=()=>{mode='map';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render();fit()};
 $('#vList').onclick=()=>{mode='list';try{localStorage.setItem('dragonstaff-view',mode)}catch(e){}render()};
-$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-lc]');if(c){toggle(c.dataset.lc);return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]'))select(r.dataset.id)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-lc]');if(c){toggle(c.dataset.lc);return}const r=e.target.closest('.lr');if(r&&!e.target.closest('[data-lh]')){select(r.dataset.id);if(one&&kids(r.dataset.id).length)toggle(r.dataset.id)}});
 let ld=null;
 $('#list').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-lh]');if(!h||e.button>0)return;e.preventDefault();ld={id:h.dataset.lh,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};h.setPointerCapture(e.pointerId)});
 function lclear(){document.querySelectorAll('.lr.hit,.bef,.aft').forEach(x=>x.classList.remove('hit','bef','aft'))}
@@ -335,11 +335,11 @@ $('#q').addEventListener('input',()=>{const q=$('#q').value.trim().toLowerCase()
   for(const m of matches){let p=byId(m.p);while(p){collapsed.delete(p.id);p=byId(p.p)}}saveCol();render();status(q?`${matches.length} found${matches.length>1?' · Enter for next':''}`:(ref?'Saved':''));if(matches[0])centerOn(matches[0].id)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){mi=(mi+1)%matches.length;centerOn(matches[mi].id)}});
 // ---------- toolbar ----------
-$('#exp').onclick=()=>{collapsed.clear();saveCol();render();fit()};
-$('#col').onclick=()=>{collapsed=new Set(doc.nodes.filter(n=>n.k==='tree').map(n=>n.id));saveCol();render();fit()};
+$('#exp').onclick=()=>{if(!doc)return;collapsed.clear();saveCol();render();fit()};
+$('#col').onclick=()=>{if(!doc)return;collapsed=new Set(doc.nodes.filter(n=>n.k==='tree').map(n=>n.id));saveCol();render();fit()};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(doc,null,1));status('Copied the whole tree')}catch(e){status('Copy was blocked by the browser')}};
 function catsUI(){$('#cats').innerHTML=doc.cats.map(c=>`<div class="cat"><input type="color" value="${esc(c.color)}" data-cc="${esc(c.id)}" aria-label="Shade for ${esc(c.name)}"><input type="text" value="${esc(c.name)}" data-cn="${esc(c.id)}" aria-label="Name"><button data-cx="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">✕</button></div>`).join('')}
-$('#colors').onclick=()=>{snap();catsUI();$('#catDlg').showModal()};
+$('#colors').onclick=()=>{if(!doc)return;snap();catsUI();$('#catDlg').showModal()};
 $('#cats').addEventListener('input',e=>{const t=e.target,c=cat(t.dataset.cc||t.dataset.cn);if(!c)return;if(t.dataset.cc)c.color=t.value;else c.name=t.value;store();render();panel()});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const id=b.dataset.cx;doc.cats=doc.cats.filter(c=>c.id!==id);doc.nodes.forEach(n=>{if(n.c===id)delete n.c});catsUI();changed()});
 $('#addCat').onclick=()=>{doc.cats.push({id:'c'+Date.now().toString(36),name:'New colour',color:'#e85d75'});catsUI();changed()};
