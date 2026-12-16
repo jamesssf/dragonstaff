@@ -87,7 +87,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <button id="fit">Fit</button>
 <button id="exp" class="wide">Expand all</button>
 <button id="col">Collapse</button>
-<button id="one" aria-pressed="false" title="Tap a node to open its branch; the branches beside it close">One branch at a time: Off</button>
 <button id="fx" aria-pressed="true" title="Show or hide the moves taken from the older diagrams">Older-diagram moves: Shown</button>
 <button id="fv" aria-pressed="false" title="Show only the moves that have no demo video">No video only: Off</button>
 <button id="undo" disabled>Undo</button>
@@ -98,7 +97,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div id="wrap">
 <div id="list"></div>
 <div id="stage"><div id="world"><svg id="edges" width="1" height="1"></svg><div id="nodes"></div></div>
-<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch. Turn on “One branch at a time” and tap a node to open just that branch.</p>
+<p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch.</p>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 </div>
 <aside id="panel">
@@ -239,19 +238,13 @@ function renderMap(anchor){
   apply();
 }
 // ---------- open / close ----------
-let one=false;try{one=localStorage.getItem('dragonstaff-one')==='1'}catch(e){}
+const one=false;
 function toggle(id){
   if(collapsed.has(id)){collapsed.delete(id);
     if(one){const n=byId(id);for(const s of kids(n.p||null))if(s.id!==id&&kids(s.id).length)collapsed.add(s.id)}}
   else collapsed.add(id);
   saveCol();render(id);if(one&&!collapsed.has(id))centerOn(id);
 }
-function oneUI(){$('#one').setAttribute('aria-pressed',one);$('#one').textContent='One branch at a time: '+(one?'On':'Off')}
-$('#one').onclick=()=>{if(!doc)return;one=!one;try{localStorage.setItem('dragonstaff-one',one?'1':'0')}catch(e){}oneUI();
-  if(one){const s=sel&&byId(sel);const keep=new Set();let n=s;while(n){keep.add(n.id);n=byId(n.p)}
-    for(const x of doc.nodes)if(kids(x.id).length&&!keep.has(x.id)&&x.p)collapsed.add(x.id);
-    if(!s)for(const t of kids(null))for(const g of kids(t.id))if(kids(g.id).length)collapsed.add(g.id);
-    saveCol();render();if(mode==='map')fit()}};
 // ---------- view ----------
 function apply(){$('#world').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;const st=$('#stage');st.style.backgroundPosition=`${view.x}px ${view.y}px`;st.style.backgroundSize=`${22*view.k}px ${22*view.k}px`}
 function toScreen(x,y){return [x*view.k+view.x,y*view.k+view.y]}
@@ -400,7 +393,7 @@ $('#addCat').onclick=()=>{doc.cats.push({id:'c'+Date.now().toString(36),name:'Ne
 $('#catDone').onclick=()=>$('#catDlg').close();
 new ResizeObserver(()=>apply()).observe($('#stage'));
 // ---------- load ----------
-function boot(d){doc=d;oneUI();filtUI();
+function boot(d){doc=d;filtUI();
   try{const s=JSON.parse(localStorage.getItem(CL)||'null');if(s)collapsed=new Set(s)}catch(e){}
   if(!collapsed)collapsed=new Set(doc.nodes.filter(n=>n.k==='skill').map(n=>n.id));
   render();if(mode==='map')fit()}
