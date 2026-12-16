@@ -125,7 +125,7 @@ const yid=v=>/^[\w-]{11}$/.test(v||'')?v:'';
 const LS='dragonstaff-tree-v1',CL='dragonstaff-map-collapsed',ROOT='__root';
 let doc=null,db=null,ro=false,sel=null,undo=[],saveT=null,dirty=false,collapsed=null,matches=[],mi=0;
 let view={x:0,y:0,k:.8},pos={};
-const kinds={root:'',tree:'Branch',group:'Group',skill:'Skill tree node',move:'Move',extra:'Move'};
+const kinds={root:'',tree:'Branch',group:'Group',skill:'Skill tree node',move:'Move',extra:'Move (from the older diagrams)'};
 const status=t=>$('#status').textContent=t;
 const kids=p=>doc.nodes.filter(n=>(n.p||null)===p).sort((a,b)=>a.o-b.o);
 const byId=id=>doc.nodes.find(n=>n.id===id);
@@ -193,7 +193,7 @@ const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // ---------- layout ----------
 const HG=56,VG=10;
 let mode="map";try{mode=localStorage.getItem("dragonstaff-view")||"map"}catch(e){}
-function legend(){$('#legend').innerHTML=doc.cats.map(c=>`<span><i style="--c:${esc(c.color)}"></i>${esc(c.name)}</span>`).join('')+'<span><i class="d"></i>Dashed: no video</span>'}
+function legend(){$('#legend').innerHTML=doc.cats.map(c=>`<span><i style="--c:${esc(c.color)}"></i>${esc(c.name)}</span>`).join('')+'<span><i class="d"></i>Dashed: from the older diagrams</span>'}
 function render(anchor){if(!doc)return;filt();legend();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
 function renderMap(anchor){
   const before=anchor&&pos[anchor]?toScreen(pos[anchor].x,pos[anchor].y):null;
