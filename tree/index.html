@@ -49,6 +49,15 @@ h1{font:700 22px/1 Rubik,system-ui,sans-serif;margin:0}
 #hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:6px 10px;border-radius:8px;max-width:min(520px,80%);pointer-events:none}
 #zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:44px;min-height:44px;padding:0;font-size:18px}
+#filters{position:absolute;left:0;top:0;bottom:0;width:min(360px,100vw);z-index:5;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:14px 16px 60px;display:none;box-shadow:4px 0 16px #0002}
+#filters.open{display:block}.fh{display:flex;justify-content:space-between;align-items:center}.fh strong{font:700 19px Rubik,system-ui,sans-serif}
+#fSum{margin:6px 0 2px;font-weight:600}.fnote{margin:0 0 8px;color:var(--mut);font-size:13px}
+#filters details{border-top:1px solid var(--line);padding:6px 0}#filters summary{cursor:pointer;font-weight:700;padding:6px 0;list-style-position:inside}#filters summary small{color:var(--acc);font-weight:700;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}.chip{min-height:34px;padding:4px 10px;border-radius:17px;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+.chip i{font-style:normal;color:var(--mut);font-size:12px}.chip[aria-pressed=true]{background:var(--ink,#222);color:var(--card);border-color:transparent}.chip[aria-pressed=true] i{color:inherit;opacity:.75}.chip:disabled{opacity:.4}
+.chip .sw2{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#fBtn[aria-expanded=true],#fBtn.on{background:var(--ink,#222);color:var(--card)}
+.tags p{margin:4px 0}.tags b{font-weight:600;color:var(--mut);font-size:12.5px;display:block}.tags .chips{padding:2px 0}.tags .chip{min-height:28px;font-size:12.5px}
 aside{width:min(360px,100vw);border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:16px;display:none}
 aside.open{display:block}
 aside h2{font:700 13px Inter,sans-serif;color:var(--mut);margin:14px 0 6px}
@@ -91,13 +100,14 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <button id="fit">Fit</button>
 <button id="exp" class="wide">Expand all</button>
 <button id="col">Collapse</button>
-<button id="fv" aria-pressed="false" title="Show only the moves that have no demo video">No video only: Off</button>
+<button id="fBtn" aria-expanded="false">Filters</button>
 <button id="undo" disabled>Undo</button>
 <button id="colors">Colours</button>
 <button id="copy" class="wide">Copy JSON</button>
 <span id="status">Loading…</span>
 </header>
 <div id="wrap">
+<section id="filters" aria-label="Filter moves"><div class="fh"><strong>Filter moves</strong><button id="fClose" aria-label="Close filters">✕</button></div><p id="fSum"></p><p class="fnote">Pick any number of tags. A move shows if it has at least one picked tag in every group you use.</p><div class="row"><button id="fClear">Clear all</button></div><div id="fGroups"></div></section>
 <div id="list"></div>
 <div id="stage"><div id="world"><svg id="edges" width="1" height="1"></svg><div id="nodes"></div></div>
 <p id="hint">Drag the background to pan, scroll or pinch to zoom. Drag a node onto another to snap it under that branch, or onto a node's top or bottom edge to place it beside. Tap a node to edit it; the round badge opens or closes a branch.</p>
@@ -107,7 +117,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="top"><strong id="pKind"></strong><button id="pClose" aria-label="Close panel">✕</button></div>
 <h2>Name</h2><input id="pName" type="text" aria-label="Node name">
 <h2>Colour</h2><div class="row" id="pCols"></div>
-<div id="pInfo"></div>
+<div id="pInfo"></div><div id="pTags"></div>
 <h2>Notes</h2><textarea id="pNote" placeholder="Your notes on this node…"></textarea>
 <h2>Change</h2>
 <div class="row"><button id="pChild" class="pri">+ Child</button><button id="pSib">+ Sibling</button><button id="pDel">Delete</button></div>
@@ -189,14 +199,76 @@ function setLearned(id,on){if(on)learned.add(id);else learned.delete(id);
   render();panel();
   if(db&&me){const prev=lq.get(id)||Promise.resolve();const p=prev.then(()=>{const r=db.doc('data/users/'+me+'/'+id);return learned.has(id)?r.set({l:1}):r.delete()}).catch(e=>status('Tick not saved: '+(e&&e.message||'error')));lq.set(id,p)}}
 // ---------- filters ----------
-const fx=true;let fv=false;try{fv=localStorage.getItem('dragonstaff-fv')==='1'}catch(e){}
-let keepV=null;
-function filt(){keepV=null;if(!fv)return;keepV=new Set();
-  for(const n of doc.nodes)if((n.k==='move'||n.k==='extra')&&!yid(n.v)&&(fx||n.k!=='extra')){let x=n;while(x&&!keepV.has(x.id)){keepV.add(x.id);x=byId(x.p)}}}
-const ok=n=>(fx||n.k!=='extra')&&(!keepV||keepV.has(n.id));
+const fx=true;
+// tag groups stored on each move (tg), plus groups worked out from the tree
+const VOCAB={
+ type:['Roll','Spin','Pivot','Toss','Catch','Wrap','Isolation','Transition','Turn','Weave','Rewind / trap','Stall / pendulum','Rocking','Bridge','Pass','Stepping','Sweep','Translation','Float','Takeout / place-on'],
+ plane:['Horizontal','Vertical','Plane changing','Circular'],
+ hands:['One hand','Two hands'],timing:['Same time','Split time'],side:['Left','Right','Both sides'],palm:['Palms up','Palms down'],
+ body:['Hands','Wrists','Forearms','Elbows','Upper arms','Arms','Shoulders','Neck','Throat','Chest','Back','Head','Whole body'],
+ contact:['Single point','Caged'],
+ rot:['Rolling away','Rolling towards','Spinning forwards','Spinning backwards','Clockwise','Counter-clockwise','Antispin','Counter roll','Extra spins','Antiturn','Direction change','Back-to-front / front-to-back'],
+ tech:['Chi roll','T-roll','Pressed','Pressure','Darkside','Eccentric','Inside chi','Vi chi','Box','Fountain','Windmill','Twistee','Corkscrew','Superman','Steve / duckout','Combover','Prayer','Palmspin / pirouette','Propeller','Matrix','Caged','Continuous rolling','Halo','Angel','Conveyor','Devils roll','Wings','Helix','Fishtail','Head roll','Tracing','Tipping','Flip-flop','Confusatron','Timing','Extra beats','Static'],
+ role:['Foundation','Variation','Combination','Transition / link','Entry / exit'],
+ other:['Partner','Theory / goal']};
+const NS='Not stated';
+const GROUPS=[
+ {id:'prog',name:'My progress'},{id:'level',name:'Skill level'},{id:'lsrc',name:'Where the level comes from'},
+ {id:'type',name:'Movement type',tg:1},{id:'plane',name:'Movement plane',tg:1},{id:'hands',name:'Hand usage',tg:1},{id:'timing',name:'Hand timing',tg:1},
+ {id:'side',name:'Side',tg:1},{id:'palm',name:'Palm position',tg:1},{id:'body',name:'Body contact',tg:1},{id:'contact',name:'Contact style',tg:1},
+ {id:'rot',name:'Rotation and direction',tg:1},{id:'tech',name:'Technique',tg:1},{id:'role',name:'Combo role',tg:1},
+ {id:'src',name:'Source'},{id:'branch',name:'Skill tree'},{id:'req',name:'Needs first'},{id:'flag',name:'Flags'},{id:'other',name:'Other',tg:1}];
+let F={};try{F=JSON.parse(localStorage.getItem('dragonstaff-filters')||'{}')||{}}catch(e){F={}}
+let keepV=null,fOpen=false,fMatch=0;
+const skillOf=n=>{let x=byId(n.p);while(x&&x.k!=='skill')x=byId(x.p);return x};
+function levelNode(n){let x=n;while(x){if(x.c&&cat(x.c))return x;x=byId(x.p)}return null}
+function rootOf(n){let x=n;while(x&&x.p)x=byId(x.p);return x}
+function ready(n){const s=skillOf(n);if(!s||!s.req||!s.req.length)return true;
+  return s.req.every(r=>{const k=doc.nodes.find(x=>x.k==='skill'&&x.t===r);if(!k)return true;const ms=[];const w=id=>kids(id).forEach(c=>{if(isMove(c))ms.push(c);w(c.id)});w(k.id);return ms.every(m=>learned.has(m.id))})}
+let VC=new Map();
+function vals(n,g){const key=n.id+'|'+g;if(VC.has(key))return VC.get(key);const r=vals0(n,g);VC.set(key,r);return r}
+function vals0(n,g){
+  if(g==='prog')return learned.has(n.id)?['Learned']:(ready(n)?['Not learned','Ready to learn']:['Not learned']);
+  if(g==='level'){const l=levelNode(n);return l?[cat(l.c).name]:[]}
+  if(g==='lsrc'){const l=levelNode(n);return l?[l.est?'My estimate':'The skill trees']:[]}
+  if(g==='src')return [yid(n.v)?'Demo video':n.k==='extra'?'Older diagrams':'Added here'];
+  if(g==='branch'){const r=rootOf(n);return r?[r.t]:[]}
+  if(g==='req'){const s=skillOf(n);return s&&s.req?s.req.slice():[]}
+  if(g==='flag'){const o=[];if(n.dup&&n.dup.length)o.push('Possible duplicate');if(!yid(n.v))o.push('No video');return o}
+  return (n.tg&&n.tg[g])||[]}
+const active=()=>Object.keys(F).filter(g=>F[g]&&F[g].length);
+function passes(n,skip){for(const g of active()){if(g===skip)continue;const v=vals(n,g);const want=F[g];
+  if(!(want.includes(NS)&&!v.length)&&!v.some(x=>want.includes(x)))return false}return true}
+function filt(){keepV=null;fMatch=0;const act=active();if(!act.length)return;keepV=new Set();
+  for(const n of doc.nodes)if(isMove(n)&&passes(n)){fMatch++;let x=n;while(x&&!keepV.has(x.id)){keepV.add(x.id);x=byId(x.p)}}}
+const ok=n=>!keepV||keepV.has(n.id);
 const vk=p=>kids(p).filter(ok);
 const shut=id=>!keepV&&collapsed.has(id);
-function filtUI(){$('#fv').setAttribute('aria-pressed',fv);$('#fv').textContent='No video only: '+(fv?'On':'Off')}
+function saveF(){try{localStorage.setItem('dragonstaff-filters',JSON.stringify(F))}catch(e){}}
+function groupVals(g){const set=new Set(),moves=doc.nodes.filter(isMove);
+  const base=g==='level'?doc.cats.map(c=>c.name):g==='prog'?['Learned','Not learned','Ready to learn']:g==='lsrc'?['The skill trees','My estimate']:g==='src'?['Demo video','Older diagrams','Added here']:VOCAB[g]||[];
+  base.forEach(v=>set.add(v));moves.forEach(m=>vals(m,g).forEach(v=>set.add(v)));(F[g]||[]).forEach(v=>set.add(v));
+  const out=[...set];if(GROUPS.find(x=>x.id===g).tg||g==='level'||g==='req')out.push(NS);return out}
+function filtUI(){const act=active(),n=act.reduce((s,g)=>s+F[g].length,0);
+  $('#fBtn').textContent=n?`Filters (${n})`:'Filters';$('#fBtn').classList.toggle('on',!!n);$('#fBtn').setAttribute('aria-expanded',fOpen);
+  $('#filters').classList.toggle('open',fOpen);
+  if(!doc)return;const total=doc.nodes.filter(isMove).length;
+  $('#fSum').textContent=n?`${fMatch} of ${total} moves match`:`${total} moves · no filters on`;
+  if(!fOpen)return;
+  const opened=new Set([...document.querySelectorAll('#fGroups details[open]')].map(d=>d.dataset.g));const first=!$('#fGroups').children.length;
+  const moves=doc.nodes.filter(isMove);
+  $('#fGroups').innerHTML=GROUPS.map(G=>{const g=G.id,sel=F[g]||[];
+    const pool=moves.filter(m=>passes(m,g));
+    const chips=groupVals(g).map(v=>{const c=pool.filter(m=>{const x=vals(m,g);return v===NS?!x.length:x.includes(v)}).length;const on=sel.includes(v);
+      if(!c&&!on&&(g==='req'||g==='branch'))return '';
+      const sw=g==='level'?(()=>{const k=doc.cats.find(c=>c.name===v);return k?`<span class="sw2" style="--c:${esc(k.color)}"></span>`:''})():'';
+      return `<button class="chip" data-fg="${g}" data-fv="${esc(v)}" aria-pressed="${on}"${!c&&!on?' disabled':''}>${sw}${esc(v)}<i>${c}</i></button>`}).join('');
+    const op=opened.has(g)||sel.length||(first&&['prog','level','type','plane'].includes(g));
+    return `<details data-g="${g}"${op?' open':''}><summary>${esc(G.name)}${sel.length?`<small>${sel.length}</small>`:''}</summary><div class="chips">${chips}</div></details>`}).join('')}
+$('#fBtn').onclick=()=>{fOpen=!fOpen;filtUI()};$('#fClose').onclick=()=>{fOpen=false;filtUI()};
+$('#fClear').onclick=()=>{F={};saveF();render();if(mode==='map')fit()};
+$('#fGroups').addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;const g=b.dataset.fg,v=b.dataset.fv;const a=F[g]||(F[g]=[]);
+  const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);if(!a.length)delete F[g];saveF();render();if(mode==='map')fit()});
 function renum(p){kids(p).forEach((n,i)=>n.o=i)}
 function saveCol(){try{localStorage.setItem(CL,JSON.stringify([...collapsed]))}catch(e){}}
 const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -204,7 +276,7 @@ const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const HG=56,VG=10;
 let mode="map";try{mode=localStorage.getItem("dragonstaff-view")||"map"}catch(e){}
 function legend(){$('#legend').innerHTML=doc.cats.map(c=>`<span><i style="--c:${esc(c.color)}"></i>${esc(c.name)}</span>`).join('')+'<span><i class="d"></i>Dashed: from the older diagrams</span>'}
-function render(anchor){if(!doc)return;filt();legend();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
+function render(anchor){if(!doc)return;VC=new Map();filt();legend();filtUI();$("#wrap").classList.toggle("list",mode==="list");$("#vMap").classList.toggle("on",mode==="map");$("#vList").classList.toggle("on",mode==="list");$("#zoom").hidden=mode!=="map";if(mode==="list")renderList();else renderMap(anchor)}
 function renderMap(anchor){
   const before=anchor&&pos[anchor]?toScreen(pos[anchor].x,pos[anchor].y):null;
   const vis=[];
@@ -363,10 +435,23 @@ function panel(){
   if(n.req&&n.req.length)info+=`<p>Needs first: ${n.req.map(esc).join(' · ')}</p>`;
   if(n.tut&&n.tut.length)info+=`<p>Tutorials: ${n.tut.map(([v,t])=>yid(v)?`<a href="https://www.youtube.com/watch?v=${yid(v)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:'').join(' · ')}</p>`;
   if(n.aka&&n.aka.length)info+=`<p>Also called: ${n.aka.map(esc).join(', ')}</p>`;
+  if(isMove(n)){const s=skillOf(n);if(s&&s.req&&s.req.length)info+=`<p>Needs first (from ${esc(s.t)}): ${s.req.map(esc).join(' · ')}</p>`;
+    const l=levelNode(n);if(l)info+=`<p>Level: ${esc(cat(l.c).name)}${l.est?' (my estimate)':''}</p>`;
+    if(n.dup&&n.dup.length)info+='<p>Possible duplicate of: '+n.dup.map(([id,r])=>{const o=byId(id);return o?`<a href="#" data-go="${esc(id)}">${esc(o.t)}</a> <span style="color:var(--mut)">(${esc(r)})</span>`:''}).filter(Boolean).join('; ')+'</p>'}
   const cnt=count(n.id);if(cnt)info+=`<p>${cnt} move${cnt>1?'s':''} under this node.</p>`;
   $('#pInfo').innerHTML=info?'<h2>About</h2>'+info:'';
+  if(isMove(n)){const groups=GROUPS.filter(G=>G.tg);
+    $('#pTags').innerHTML='<h2>Tags <button id="tEdit" style="min-height:30px;font-size:13px;margin-left:6px">'+(tagEdit?'Done':'Edit tags')+'</button></h2><div class="tags">'+groups.map(G=>{const have=(n.tg&&n.tg[G.id])||[];
+      const list=tagEdit?[...new Set([...VOCAB[G.id],...have])]:have;if(!list.length)return tagEdit?'':'';
+      return `<p><b>${esc(G.name)}</b><span class="chips">${list.map(v=>`<button class="chip" ${tagEdit?`data-tg2="${G.id}" data-tv="${esc(v)}"`:'tabindex="-1"'} aria-pressed="${have.includes(v)}">${esc(v)}</button>`).join('')}</span></p>`}).join('')+(!tagEdit&&!groups.some(G=>n.tg&&n.tg[G.id]&&n.tg[G.id].length)?'<p style="color:var(--mut)">No tags yet.</p>':'')+'</div>'}
+  else $('#pTags').innerHTML='';
 }
 $('#pClose').onclick=()=>select(null);
+let tagEdit=false;
+$('#pTags').addEventListener('click',e=>{if(e.target.id==='tEdit'){tagEdit=!tagEdit;panel();return}
+  const b=e.target.closest('[data-tg2]');const n=byId(sel);if(!b||!n)return;snap();const g=b.dataset.tg2,v=b.dataset.tv;
+  n.tg=JSON.parse(JSON.stringify(n.tg||{}));const a=n.tg[g]||(n.tg[g]=[]);const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);if(!a.length)delete n.tg[g];changed(sel)});
+$('#pInfo').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const id=a.dataset.go;let p=byId(byId(id).p);while(p){collapsed.delete(p.id);p=byId(p.p)}saveCol();sel=id;render();panel();centerOn(id)});
 $('#pInfo').addEventListener('change',e=>{if(e.target.id==='pLearn'&&sel)setLearned(sel,e.target.checked)});
 let nameT=null;
 $('#pName').addEventListener('input',()=>{const n=byId(sel);if(!n)return;if(!nameSnap){snap();nameSnap=true}n.t=$('#pName').value;store();clearTimeout(nameT);nameT=setTimeout(()=>render(sel),250)});
@@ -380,8 +465,6 @@ let toastT=null;
 function del(n){const ids=[n.id];for(let i=0;i<ids.length;i++)doc.nodes.forEach(x=>{if(x.p===ids[i])ids.push(x.id)});snap();doc.nodes=doc.nodes.filter(x=>!ids.includes(x.id));renum(n.p||null);sel=null;changed(n.p||ROOT);$('#toastMsg').textContent=`Deleted “${n.t}”${ids.length>1?` and ${ids.length-1} under it`:''}`;$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}
 $('#pDel').onclick=()=>{const n=byId(sel);if(n)del(n)};
 function doUndo(){if(!undo.length)return;doc=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;$('#toast').style.display='none';if(sel&&!byId(sel))sel=null;changed()}
-$('#fv').onclick=()=>{if(!doc)return;fv=!fv;try{localStorage.setItem('dragonstaff-fv',fv?'1':'0')}catch(e){}filtUI();render();if(mode==='map')fit();
-  if(fv){const c=doc.nodes.filter(n=>(n.k==='move'||n.k==='extra')&&!yid(n.v)&&(fx||n.k!=='extra')).length;status(c+' move'+(c===1?'':'s')+' without a video')}else status(ro?'View only':db?'Saved':'Saved in this browser only')};
 $('#undo').onclick=doUndo;$('#toastUndo').onclick=doUndo;
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,dialog'))return;
