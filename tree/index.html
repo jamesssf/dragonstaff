@@ -87,7 +87,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <button id="fit">Fit</button>
 <button id="exp" class="wide">Expand all</button>
 <button id="col">Collapse</button>
-<button id="fx" aria-pressed="true" title="Show or hide the moves taken from the older diagrams">Older-diagram moves: Shown</button>
 <button id="fv" aria-pressed="false" title="Show only the moves that have no demo video">No video only: Off</button>
 <button id="undo" disabled>Undo</button>
 <button id="colors">Colours</button>
@@ -129,7 +128,7 @@ const kids=p=>doc.nodes.filter(n=>(n.p||null)===p).sort((a,b)=>a.o-b.o);
 const byId=id=>doc.nodes.find(n=>n.id===id);
 const cat=id=>doc.cats.find(c=>c.id===id);
 function color(n){while(n){if(n.c&&cat(n.c))return cat(n.c).color;n=byId(n.p)}return ''}
-function count(id){return kids(id).reduce((s,c)=>s+(c.k==='move'?1:0)+count(c.id),0)}
+function count(id){return kids(id).reduce((s,c)=>s+(c.k==='move'||c.k==='extra'?1:0)+count(c.id),0)}
 function desc(id){return kids(id).reduce((s,c)=>s+1+desc(c.id),0)}
 function isAnc(a,b){let n=byId(b);while(n){if(n.id===a)return true;n=byId(n.p)}return false}
 function snap(){undo.push(JSON.stringify(doc));if(undo.length>80)undo.shift();$('#undo').disabled=false}
@@ -177,14 +176,14 @@ function applyNodes(qs){
   return hit}
 function changed(anchor){store();render(anchor);panel()}
 // ---------- filters ----------
-let fx=true,fv=false;try{fx=localStorage.getItem('dragonstaff-fx')!=='0';fv=localStorage.getItem('dragonstaff-fv')==='1'}catch(e){}
+const fx=true;let fv=false;try{fv=localStorage.getItem('dragonstaff-fv')==='1'}catch(e){}
 let keepV=null;
 function filt(){keepV=null;if(!fv)return;keepV=new Set();
   for(const n of doc.nodes)if((n.k==='move'||n.k==='extra')&&!yid(n.v)&&(fx||n.k!=='extra')){let x=n;while(x&&!keepV.has(x.id)){keepV.add(x.id);x=byId(x.p)}}}
 const ok=n=>(fx||n.k!=='extra')&&(!keepV||keepV.has(n.id));
 const vk=p=>kids(p).filter(ok);
 const shut=id=>!keepV&&collapsed.has(id);
-function filtUI(){$('#fx').setAttribute('aria-pressed',fx);$('#fx').textContent='Older-diagram moves: '+(fx?'Shown':'Hidden');$('#fv').setAttribute('aria-pressed',fv);$('#fv').textContent='No video only: '+(fv?'On':'Off')}
+function filtUI(){$('#fv').setAttribute('aria-pressed',fv);$('#fv').textContent='No video only: '+(fv?'On':'Off')}
 function renum(p){kids(p).forEach((n,i)=>n.o=i)}
 function saveCol(){try{localStorage.setItem(CL,JSON.stringify([...collapsed]))}catch(e){}}
 const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -363,7 +362,6 @@ let toastT=null;
 function del(n){const ids=[n.id];for(let i=0;i<ids.length;i++)doc.nodes.forEach(x=>{if(x.p===ids[i])ids.push(x.id)});snap();doc.nodes=doc.nodes.filter(x=>!ids.includes(x.id));renum(n.p||null);sel=null;changed(n.p||ROOT);$('#toastMsg').textContent=`Deleted “${n.t}”${ids.length>1?` and ${ids.length-1} under it`:''}`;$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}
 $('#pDel').onclick=()=>{const n=byId(sel);if(n)del(n)};
 function doUndo(){if(!undo.length)return;doc=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;$('#toast').style.display='none';if(sel&&!byId(sel))sel=null;changed()}
-$('#fx').onclick=()=>{if(!doc)return;fx=!fx;try{localStorage.setItem('dragonstaff-fx',fx?'1':'0')}catch(e){}filtUI();render();if(mode==='map')fit()};
 $('#fv').onclick=()=>{if(!doc)return;fv=!fv;try{localStorage.setItem('dragonstaff-fv',fv?'1':'0')}catch(e){}filtUI();render();if(mode==='map')fit();
   if(fv){const c=doc.nodes.filter(n=>(n.k==='move'||n.k==='extra')&&!yid(n.v)&&(fx||n.k!=='extra')).length;status(c+' move'+(c===1?'':'s')+' without a video')}else status(ro?'View only':db?'Saved':'Saved in this browser only')};
 $('#undo').onclick=doUndo;$('#toastUndo').onclick=doUndo;
